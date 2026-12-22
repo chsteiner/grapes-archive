@@ -6,6 +6,8 @@
 # midnight. The later ones are there in case GitHub drops or delays it, they
 # put the same site online again. The times are UTC.
 # By hand: Actions, pages, "Run workflow". "teaser" takes the archive back.
+# A later run (schedule, push) puts the archive online again: disable the
+# workflow there if the teaser has to stay.
 # After a push to gh-pages: "Run workflow" with "auto", that push starts nothing.
 name: pages
 
