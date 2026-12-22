@@ -87,6 +87,7 @@ jobs:
             rm -rf _out/.git
             # a build for the staging (noindex) never goes online here
             if [ -e _out/robots.txt ] || grep -q 'name="robots"' _out/index.html; then echo "gh-pages holds a staging build" >&2; exit 1; fi
+            printf 'User-agent: *\nDisallow:\n\nSitemap: https://archive.hiddenbythegrapes.com/sitemap.xml\n' > _out/robots.txt
           fi
           du -sb _out
 
