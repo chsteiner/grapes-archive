@@ -1,0 +1,87 @@
+[
+  {
+    "datei": "kick-in.mp3",
+    "name": "Kick innen",
+    "gruppe": "kick-in"
+  },
+  {
+    "datei": "kick-out.mp3",
+    "name": "Kick außen",
+    "gruppe": "kick-out"
+  },
+  {
+    "datei": "snare-oben.mp3",
+    "name": "Snare oben",
+    "gruppe": "snare-oben"
+  },
+  {
+    "datei": "snare-unten.mp3",
+    "name": "Snare unten",
+    "gruppe": "snare-unten"
+  },
+  {
+    "datei": "hi-tom.mp3",
+    "name": "Hi-Tom",
+    "gruppe": "hi-tom"
+  },
+  {
+    "datei": "lo-tom.mp3",
+    "name": "Lo-Tom",
+    "gruppe": "lo-tom"
+  },
+  {
+    "datei": "ohl.mp3",
+    "name": "Overhead links",
+    "gruppe": "ohl"
+  },
+  {
+    "datei": "ohr.mp3",
+    "name": "Overhead rechts",
+    "gruppe": "ohr"
+  },
+  {
+    "datei": "trash.mp3",
+    "name": "Trash",
+    "gruppe": "trash"
+  },
+  {
+    "datei": "bass-di.mp3",
+    "name": "Bass DI",
+    "gruppe": "bass-di"
+  },
+  {
+    "datei": "bass-mic.mp3",
+    "name": "Bass Mikro",
+    "gruppe": "bass-mic"
+  },
+  {
+    "datei": "git-g.mp3",
+    "name": "Gitarre G",
+    "gruppe": "git-g"
+  },
+  {
+    "datei": "git-s.mp3",
+    "name": "Gitarre S",
+    "gruppe": "git-s"
+  },
+  {
+    "datei": "dub-git-g.mp3",
+    "name": "Gitarre Dopplung G",
+    "gruppe": "dub-git-g"
+  },
+  {
+    "datei": "dub-git-s.mp3",
+    "name": "Gitarre Dopplung S",
+    "gruppe": "dub-git-s"
+  },
+  {
+    "datei": "klanghoelzer.mp3",
+    "name": "Klanghölzer",
+    "gruppe": "klanghoelzer"
+  },
+  {
+    "datei": "maultrommel.mp3",
+    "name": "Maultrommel",
+    "gruppe": "maultrommel"
+  }
+]

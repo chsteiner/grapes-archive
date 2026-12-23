@@ -1,0 +1,52 @@
+[
+  {
+    "datei": "schlagzeug.mp3",
+    "name": "Schlagzeug",
+    "gruppe": "schlagzeug"
+  },
+  {
+    "datei": "bass.mp3",
+    "name": "Bass",
+    "gruppe": "bass"
+  },
+  {
+    "datei": "gitarre.mp3",
+    "name": "Gitarre",
+    "gruppe": "gitarre"
+  },
+  {
+    "datei": "akustik.mp3",
+    "name": "Akustik",
+    "gruppe": "akustik"
+  },
+  {
+    "datei": "quetsch.mp3",
+    "name": "Akkordeon",
+    "gruppe": "quetsch"
+  },
+  {
+    "datei": "tamburin.mp3",
+    "name": "Tamburin",
+    "gruppe": "tamburin"
+  },
+  {
+    "datei": "gesang.mp3",
+    "name": "Gesang",
+    "gruppe": "gesang"
+  },
+  {
+    "datei": "dopplung.mp3",
+    "name": "Gesang Dopplung",
+    "gruppe": "dopplung"
+  },
+  {
+    "datei": "jammi.mp3",
+    "name": "Gesang Jammi",
+    "gruppe": "jammi"
+  },
+  {
+    "datei": "choere.mp3",
+    "name": "Chöre",
+    "gruppe": "choere"
+  }
+]

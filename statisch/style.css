@@ -1,0 +1,597 @@
+:root {
+  /* Farben und Schriften der Hauptseite (Cover von OPUS), Christian, Jammi und Rich 21.12.2026. Rot und Petrol tragen creme Text mit mindestens 4.5:1. */
+  --teppich: #171716;   /* Grund der Seite */
+  --gaffa: #201f1e;     /* dunkle Fläche, dunkler Text auf Hell */
+  --linie: #57534d;     /* Rand dunkler Knöpfe */
+  --karton: #ece5d8;    /* helle Fläche */
+  --papier: #ece5d8;    /* heller Text, helle Fläche */
+  --hell: #faf6ee;      /* helle Fläche unter dem Zeiger */
+  --marker: #e4607f;    /* Rosa: Überschriften, aktiver Zustand, Fokus */
+  --kabelrot: #c12224;
+  --petrol: #0c6d62;    /* Knopf, der etwas startet */
+  --tuerkis: #4fb3a6;   /* Petrol als Schrift und Rahmen auf Dunkel */
+  --grau: #a39c93;      /* Zeichen im Ruhezustand */
+  --schrift: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --titel: "Besley", Georgia, serif;
+  --rand: 16px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px) + 1rem);
+  background: var(--teppich);
+  color: var(--papier);
+  font: 400 1.0625rem/1.55 var(--schrift);
+  overflow-wrap: break-word;
+}
+main, .kopf nav, .fuss { max-width: 60rem; margin: 0 auto; padding-left: var(--rand); padding-right: var(--rand); }
+main { padding-top: 1.5rem; padding-bottom: 2rem; }
+img { max-width: 100%; height: auto; }
+
+a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
+.karton :focus-visible, .blatt :focus-visible, .einleger :focus-visible, .zettel :focus-visible, .setlist-inhalt :focus-visible, .setlist-zu:focus-visible, .spur.spielt :focus-visible { outline-color: var(--gaffa); }
+.sprung { position: absolute; left: -999px; top: 0; background: var(--marker); color: var(--gaffa); padding: .5rem 1rem; z-index: 20; }
+.sprung:focus { left: 0; }
+
+h1, h2, h3 { font-family: var(--titel); font-weight: 800; letter-spacing: 0; line-height: 1.15; }
+h3 { font-size: 1.25rem; margin: 1.5rem 0 .4rem; }
+p, li { max-width: 72ch; }
+p { margin: .5rem 0 1rem; }
+
+/* Am Telefon gibt es keine Kopfzeile: die Räume liegen in der Setlist der Bodenleiste (Sheet), ohne JavaScript am Seitenende. */
+.kopf { display: none; background: var(--gaffa); border-bottom: 1px solid var(--linie); }
+@media (min-width: 56.25rem) { .kopf { display: block; } }
+.nur-lesen { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Am oberen Rand nach unten gewischt lädt Chrome auf Android die Seite neu, und der Ton ist weg (grapes-intern#13): aus. */
+html, body { overscroll-behavior-y: contain; }
+/* #seitenhinweis, sichtbar nur wenn eine Seite nicht zu laden ist (raum.js) */
+.netzhinweis { position: fixed; z-index: 20; left: var(--rand); right: var(--rand); bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); margin: 0 auto; max-width: 34rem; padding: .7rem 1rem; background: var(--papier); color: var(--gaffa); font-weight: 600; }
+.kopf nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding-top: .6rem; padding-bottom: .6rem; }
+.kopf a { color: var(--papier); font-weight: 500; text-decoration: none; padding: .35rem 0; border-bottom: 3px solid transparent; }
+.kopf a:hover { border-bottom-color: var(--papier); }
+.kopf a[aria-current="page"] { border-bottom-color: var(--marker); }
+
+/* „Eine Ebene höher“: fester Link oben in <main> auf jeder Unterseite (Elternseite statt history.back()), am Telefon wie am Rechner.
+   Mindestens 44 px hoch, Pfeil in Rosa, der Titel darunter rückt ein Stück heran. */
+.eltern { margin: -.5rem 0 -.5rem; }
+.eltern a { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: 0 .9rem 0 0; font-family: var(--titel); font-weight: 600; font-size: 1.0625rem; text-decoration: none; }
+.eltern a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.eltern .pfeil { color: var(--marker); font-size: 1.3em; line-height: 1; }
+
+/* Titel: h1 creme auf dem roten Rechteck, h2 klein, gesperrt und rosa wie die Überschriften der Hauptseite */
+.gaffa { display: inline-block; margin: .6rem 0 .8rem; max-width: 100%; font-family: var(--titel); }
+h1.gaffa { padding: .3em .45em .32em; background: var(--kabelrot); color: var(--papier); font-size: clamp(1.75rem, 8.2vw, 3.4rem); line-height: 1.12; letter-spacing: .02em; }
+h2.gaffa { color: var(--marker); font-weight: 700; font-size: 1.15rem; line-height: 1.3; letter-spacing: .18em; }
+/* Luft: Seitentitel mindestens 2.5rem von oben, jede h2 mindestens 3rem Abstand davor */
+main h1.gaffa { margin-top: 2.5rem; margin-bottom: 1.2rem; }
+main h2, main h2.gaffa { margin-top: 3rem; }
+main h2.gaffa { margin-bottom: 1rem; }
+
+/* Flächen */
+.karton { background: var(--karton); color: var(--gaffa); padding: 1rem var(--rand); margin: 1rem 0 1.5rem; }
+.blatt { background: var(--papier); color: var(--gaffa); padding: 1rem var(--rand); margin: 1rem 0 1.5rem; max-width: 72ch; }
+.blatt p { margin: 0 0 1.1rem; }
+.hinweis { border-left: 6px solid var(--karton); padding: .1rem 0 .1rem .9rem; max-width: 72ch; }
+.meta { font-size: .9375rem; opacity: .85; margin: .1rem 0; }
+.lede { font-family: var(--titel); font-weight: 600; font-size: 1.125rem; line-height: 1.4; max-width: 40ch; }
+main > p em, .lede em { font-style: italic; }
+
+/* Zählungen: klein und eingeklappt */
+.zaehlung { margin: 1.5rem 0 0; font-size: .875rem; opacity: .85; max-width: 72ch; }
+.zaehlung summary { font-weight: 400; cursor: pointer; padding: .2rem 0; }
+.zaehlung p { font-size: .875rem; margin: .2rem 0 .4rem; }
+
+/* Knöpfe */
+.knopf { background: var(--gaffa); color: var(--papier); border: 1px solid var(--linie); padding: .45rem .8rem; min-height: 2.75rem; font: 600 1rem var(--schrift); cursor: pointer; }
+.knopf:hover { border-color: var(--papier); }
+.knopf.haupt { background: var(--petrol); color: var(--papier); border-color: var(--petrol); font-family: var(--titel); font-weight: 700; font-size: 1.35rem; line-height: 1.25; padding: .7rem 1.4rem; min-height: 3.75rem; }
+.knopf.haupt:hover { border-color: var(--papier); }
+.knopf:disabled { opacity: .45; cursor: default; }
+.mischpult-verweis { margin: .8rem 0 1.2rem; max-width: none; }
+.mischpult-verweis a.knopf { display: block; box-sizing: border-box; text-align: center; text-decoration: none; max-width: 30rem; }
+
+/* Startseite: Kassette links, Einleger rechts */
+.eingang-kopf h1.gaffa { margin: .5rem 0 .75rem; }
+.eingang-kopf .lede { margin: 0 0 1rem; font-size: 1.35rem; line-height: 1.3; }
+.eingang { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin: 0; }
+.eingang-kassette .knopf { width: 100%; }
+.eingang-knopf { margin: 0; max-width: none; }
+.eingang-kassette p { max-width: none; }
+.kassette-box { max-width: none; margin: 0 0 .9rem; }
+.einleger { background: var(--karton); color: var(--gaffa); padding: 1.25rem var(--rand) 1rem; border-top: 14px solid var(--kabelrot); }
+.einleger-titel { font-family: var(--titel); font-weight: 800; font-size: 2rem; line-height: 1.1; margin: 0 0 .3rem; }
+.einleger .meta { opacity: .8; }
+.einleger .spuren { margin: .6rem 0 0; }
+.einleger .spur { border-bottom-color: rgba(32, 31, 30, .3); }
+.nummeriert { counter-reset: nr; }
+.nummeriert .spur::before { counter-increment: nr; content: counter(nr, decimal-leading-zero); flex: 0 0 1.9rem; font-family: var(--titel); font-weight: 800; }
+@media (min-width: 56rem) {
+  .eingang { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .eingang-kassette { position: sticky; top: 1rem; }
+}
+
+/* Setlist-Zettel mit den Räumen */
+.zettel { position: relative; background: var(--papier); color: var(--gaffa); padding: 2.2rem 1.5rem 1.2rem; margin: 2.2rem 0 1rem; max-width: 42rem; }
+.zettel::before, .zettel::after { content: ""; position: absolute; top: -.8rem; width: 5.5rem; height: 1.7rem; background: var(--gaffa); outline: 1px solid rgba(236, 229, 216, .2); clip-path: polygon(0 8%, 3% 0, 97% 6%, 100% 0, 98% 100%, 2% 92%); }
+.zettel::before { left: 10%; transform: rotate(-3deg); }
+.zettel::after { right: 10%; transform: rotate(2.5deg); }
+.raeume { list-style: none; margin: 0; padding: 0; }
+.raeume li { border-bottom: 1px dashed rgba(32, 31, 30, .35); max-width: none; }
+.raeume li:last-child { border-bottom: 0; }
+.raum-zeile { display: block; min-height: 3.5rem; padding: .55rem 0 .5rem; text-decoration: none; }
+.raum { display: block; font-family: var(--titel); font-weight: 800; font-size: clamp(1.7rem, 6.5vw, 2.5rem); line-height: 1.1; }
+.raum-zeile:hover .raum { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .12em; }
+/* Setlist einheitlich dunkel, genau ein Raum markiert (Christian 12.12.2026, seit dem 21.12.2026 rosa statt gelb): „page“ auf der Seite des Raums, „true“ auf einer Unterseite (Songseite, Anlass) */
+.raum-zeile[aria-current="page"] .raum, .raum-zeile[aria-current="true"] .raum { background: var(--marker); padding: .04em .15em .16em; }
+.raeume .zahl { display: block; font-size: .9375rem; opacity: .8; margin-top: .1rem; }
+
+/* Kassette */
+.kassette { width: 100%; height: auto; display: block; }
+.spule { transform-box: fill-box; transform-origin: center; animation: drehen 1.4s linear infinite; animation-play-state: paused; }
+body.laeuft .spule { animation-play-state: running; }
+@keyframes drehen { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spule { animation: none; } }
+
+/* Spurlisten und abspielbare Zeilen */
+.spuren { list-style: none; padding: 0; margin: .5rem 0 1rem; }
+.spur { display: flex; align-items: center; gap: .75rem; padding: .35rem .5rem; border-bottom: 1px solid rgba(236, 229, 216, .25); max-width: none; }
+.karton .spur, .blatt .spur { border-bottom-color: rgba(32, 31, 30, .25); }
+.spur .titel { flex: 1 1 auto; min-width: 0; }
+.spur .meta { margin: 0; }
+.spur.spielt { background: var(--marker); color: var(--gaffa); }
+.spur.spielt .meta { opacity: 1; }
+/* Spulbalken in der laufenden Zeile (player.js hängt ihn ein): eigene Zeile unter Titel und Knopf, 2.75rem hoch als Ziel für den Finger */
+.spur.spielt { flex-wrap: wrap; row-gap: 0; }
+.spur.spielt .titel { flex: 1 1 0; }   /* Basis 0: mit wrap bräche ein langer Titel sonst als Ganzes unter den Knopf, statt zu schrumpfen */
+.spur-pos { flex: 0 0 100%; width: 100%; height: 2.75rem; margin: 0; padding: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; --fort: 0%; }
+.spur-pos:disabled { cursor: default; }
+.spur-pos::-webkit-slider-runnable-track { height: 6px; border: 0; background: linear-gradient(to right, var(--gaffa) var(--fort), rgba(32, 31, 30, .25) var(--fort)); }
+.spur-pos::-moz-range-track { height: 6px; border: 0; background: rgba(32, 31, 30, .25); }
+.spur-pos::-moz-range-progress { height: 6px; background: var(--gaffa); }
+.spur-pos::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border: 0; border-radius: 0; background: var(--gaffa); }
+.spur-pos::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 0; background: var(--gaffa); }
+.spur-pos:disabled::-webkit-slider-thumb { opacity: 0; }
+.spur-pos:disabled::-moz-range-thumb { opacity: 0; }
+.play {
+  flex: 0 0 auto; width: 2.75rem; height: 2.75rem; padding: 0; cursor: pointer;
+  background: var(--gaffa); color: #fff; border: 0; display: grid; place-items: center;
+}
+.play::before { content: ""; width: 0; height: 0; border-style: solid; border-width: .5rem 0 .5rem .85rem; border-color: transparent transparent transparent currentColor; margin-left: .2rem; }
+.play[aria-pressed="true"]::before { width: .3rem; height: 1rem; border-style: solid; border-width: 0 .3rem; border-color: currentColor; margin: 0; }
+
+/* Tabellen */
+.tabelle { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; min-width: 34rem; }
+th, td { text-align: left; vertical-align: middle; padding: .45rem .6rem; border-bottom: 1px solid rgba(236, 229, 216, .25); }
+th { font-family: var(--titel); font-weight: 700; border-bottom-width: 3px; }
+td.datei { overflow-wrap: anywhere; font-size: .9375rem; }
+tr.spielt td { background: var(--marker); color: var(--gaffa); }
+.karton th, .karton td, .blatt th, .blatt td { border-bottom-color: rgba(32, 31, 30, .3); }
+
+/* Konzerte: Balkenbild, Suche, Liste */
+.balkenbild { list-style: none; display: flex; align-items: flex-end; gap: 3px; margin: 1rem 0 2rem; padding: 0; }
+.balkenbild li { flex: 1 1 0; min-width: 0; max-width: none; }
+.balken { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-decoration: none; padding-bottom: .1rem; }
+a.balken:hover .s { background: var(--marker); }
+.balken .n { font-size: .75rem; font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.balken .s { display: block; width: 100%; height: calc(var(--h) * .08rem); min-height: 3px; background: var(--karton); }
+.balken.spitze .s { background: var(--marker); }
+.balken.spitze .n { color: var(--marker); }
+.balken.leer { opacity: .55; }
+.balken.leer .s { background: var(--papier); min-height: 2px; }
+.balken .j { font-size: .75rem; margin-top: .25rem; opacity: .9; }
+@media (max-width: 40rem) {
+  .balkenbild { gap: 2px; }
+  .balken .n { font-size: .6875rem; }
+  .balken .j { writing-mode: vertical-rl; transform: rotate(180deg); font-size: .6875rem; height: 2.4rem; }
+}
+.suche { margin: 1rem 0 .5rem; }
+.suche-frage { display: block; font-family: var(--titel); font-weight: 800; font-size: 1.3rem; line-height: 1.2; margin-bottom: .5rem; }
+.suche input { width: 100%; min-height: 3rem; padding: .4rem .8rem; font: 400 1.125rem var(--schrift); background: var(--papier); color: var(--gaffa); border: 3px solid var(--gaffa); border-radius: 0; }
+.suche .meta { margin: .4rem 0 0; }
+/* Jahres-Chips: eine waagrecht scrollbare Reihe, 44 px hoch */
+.chips { list-style: none; display: flex; gap: .4rem; margin: .75rem calc(var(--rand) * -1) 1rem; padding: 0 var(--rand) .4rem; overflow-x: auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.chips li { flex: 0 0 auto; max-width: none; }
+.chip { position: relative; display: flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 .8rem; background: var(--karton); color: var(--gaffa); text-decoration: none; font-variant-numeric: tabular-nums; }
+.chip-j { font-family: var(--titel); font-weight: 700; font-variant-numeric: normal; }   /* Besley setzt die 0 in Tabellenziffern dünn */
+.chip-n { font-weight: 600; }
+.chip.spitze { background: var(--marker); }
+.jahrblock { max-width: none; margin: 1.25rem 0; }
+.jahrblock > summary, .mitspieler > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; min-height: 2.75rem; padding: .3rem 0; list-style: none; cursor: pointer; }
+.jahrblock > summary::-webkit-details-marker, .mitspieler > summary::-webkit-details-marker { display: none; }
+.jahrblock > summary::before, .mitspieler > summary::before { content: ""; flex: 0 0 auto; border-style: solid; border-width: .45rem 0 .45rem .75rem; border-color: transparent transparent transparent var(--marker); transition: none; }
+.jahrblock[open] > summary::before, .mitspieler[open] > summary::before { border-width: .75rem .45rem 0 .45rem; border-color: var(--marker) transparent transparent transparent; }
+.jahrblock h2.gaffa, .mitspieler h2.gaffa { margin: .2rem 0; }
+.jahrblock .anzahl { font-size: 1.0625rem; opacity: .9; }
+.balkenbild { display: none; }
+@media (min-width: 43.75rem) { .balkenbild { display: flex; } .chips.nur-schmal { display: none; } }
+/* Einklappbare Abschnitte (Kino, Zeitstrahl, Songindex): wie die Konzertjahre */
+.abschnitt { max-width: none; margin: 1.25rem 0; }
+.abschnitt > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; min-height: 2.75rem; padding: .3rem 0; list-style: none; cursor: pointer; }
+.abschnitt > summary::-webkit-details-marker { display: none; }
+.abschnitt > summary::before { content: ""; flex: 0 0 auto; border-style: solid; border-width: .45rem 0 .45rem .75rem; border-color: transparent transparent transparent var(--marker); }
+.abschnitt[open] > summary::before { border-width: .75rem .45rem 0 .45rem; border-color: var(--marker) transparent transparent transparent; }
+.abschnitt h2.gaffa, .abschnitt h3 { margin: .2rem 0; }
+.jahrblock > summary h2, .mitspieler > summary h2, .abschnitt > summary h2, .abschnitt > summary h3, .abschnitt > summary .gruppe { max-width: calc(100% - 2rem); }   /* Platz für das Dreieck davor, sonst bricht ein langer Titel darunter um */
+.abschnitt .anzahl { font-size: 1.0625rem; opacity: .9; }
+.sammlung h3 { font-size: 1.25rem; }
+.werkliste { margin: .3rem 0 .8rem; padding-left: 1.2rem; }
+.werkliste li { padding: .25rem 0; }
+/* Covers am Ende des Raums Songs: je Interpret eine Gruppe, am Telefon eine Spalte, sonst so viele, wie passen */
+.coverliste { list-style: none; margin: 1rem 0; padding: 0; columns: 16rem; column-gap: 2rem; }
+.coverliste > li { break-inside: avoid; margin: 0 0 .9rem; }
+.coverliste h3 { margin: 0; font-size: 1.0625rem; }
+.coverliste ul { list-style: none; margin: 0; padding: 0; }
+.coverliste ul li { padding: .1rem 0; }
+/* Credits je Release in der Diskographie: Zeile für Zeile Etikett und Wert in zwei Spalten, ein langer Wert bricht in seiner Spalte um */
+.credits { margin: .4rem 0 .8rem; font-size: .9375rem; display: grid; grid-template-columns: max-content 1fr; gap: .15rem .8rem; }
+.credits dt { opacity: .7; }
+.credits dd { margin: 0; overflow-wrap: anywhere; }
+.songtext > summary { min-height: 2.75rem; display: flex; align-items: center; }
+.langer-link { display: inline-block; padding: .65rem 0; }
+.spur.release { padding-left: 0; }
+.spur .bandcamp { flex: 0 0 auto; padding: .65rem 0; }
+.spur.ohne .titel { opacity: .85; }
+.spuren[data-liste] .spur, [data-liste] .spur { min-height: 3.25rem; cursor: pointer; }
+.spur.release, .spur.ohne { cursor: default; }
+.auftritte { list-style: none; padding: 0; margin: 0; }
+.auftritt { display: grid; grid-template-columns: minmax(0, 1fr); gap: .1rem .9rem; padding: .55rem 0; border-bottom: 1px solid rgba(236, 229, 216, .25); max-width: none; scroll-margin-top: 1rem; }
+@media (min-width: 30rem) { .auftritt { grid-template-columns: 8.5rem minmax(0, 1fr); } }
+.mitspieler { max-width: none; margin: 2.5rem 0 1rem; }
+.namen { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 0; padding: 0; }
+.namen li { max-width: none; }
+.name { display: flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: 0 .75rem; background: var(--karton); color: var(--gaffa); border: 0; font: 400 1rem var(--schrift); cursor: pointer; text-align: left; }
+.name-n { font-weight: 600; font-variant-numeric: tabular-nums; }
+.auftritt:target { background: var(--marker); color: var(--gaffa); padding-left: .5rem; padding-right: .5rem; }
+.auftritt .datum { font-weight: 600; }
+.auftritt .anlass { font-weight: 600; }
+.videolink { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: .6rem; margin-top: .4rem; padding: .3rem .7rem .3rem .5rem; background: var(--gaffa); color: var(--papier); border: 1px solid var(--linie); font-weight: 600; text-decoration: none; }
+.videolink::before { content: ""; flex: 0 0 auto; border-style: solid; border-width: .4rem 0 .4rem .7rem; border-color: transparent transparent transparent var(--marker); }
+.videolink:hover { border-color: var(--papier); text-decoration: underline; }
+.verschoben { display: inline-block; margin: .2rem 0; padding: .05rem .5rem; background: var(--marker); color: var(--gaffa); font-weight: 600; }
+.auftritt:target .verschoben { background: var(--gaffa); color: var(--papier); }
+.live { display: inline-block; width: .65rem; height: .65rem; background: var(--kabelrot); border-radius: 50%; margin-right: .4rem; }
+
+/* Kino: Raster */
+.videos { list-style: none; padding: 0; margin: .75rem 0 1rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem .6rem; }
+@media (min-width: 40rem) { .videos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 1rem; } }
+@media (min-width: 56.25rem) { .videos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.video { max-width: none; scroll-margin-top: 1rem; min-width: 0; }
+.video.aktiv { grid-column: 1 / -1; }
+.video .meta a { display: inline-block; padding: .8rem 0; }
+blockquote footer a { display: inline-block; padding: .8rem .3rem; }
+.video:target { outline: 4px solid var(--marker); outline-offset: 4px; }
+.video .bild { position: relative; }
+.video .bild button { display: block; width: 100%; padding: 0; border: 0; background: var(--gaffa); cursor: pointer; position: relative; }
+.video .bild img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.video .bild button::after { content: ""; position: absolute; left: 50%; top: 50%; margin: -1.1rem 0 0 -.7rem; border-style: solid; border-width: 1.1rem 0 1.1rem 1.8rem; border-color: transparent transparent transparent #fff; filter: drop-shadow(0 0 3px #000); }
+/* Ein Video in einer Geschichte (Zeitstrahl) */
+.videos.eines { grid-template-columns: minmax(0, 30rem); }
+.video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+.video h3 { margin: .5rem 0 .2rem; font-size: .9375rem; line-height: 1.25; }
+.video .meta { margin: 0; font-size: .8125rem; }
+.video .bild button::after { margin: -.8rem 0 0 -.5rem; border-width: .8rem 0 .8rem 1.3rem; }
+
+/* Werkstatt */
+.werkstuck { margin: 0 0 1.5rem; }
+.werkstuck h3 { margin: 2rem 0 .3rem; font-size: 1.5rem; }
+.werkstuck .spuren { margin: .3rem 0 .5rem; }
+.riffs { list-style: none; padding: 0; margin: .5rem 0 .75rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@media (min-width: 40rem) { .riffs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.riff video { display: block; width: 100%; height: auto; background: #000; }
+/* Kino: Videodateien aus dem Fotoarchiv, je Anlass ein Block mit den Riff-Regeln (Spaltenbreite, Seitenverhältnis aus width und height) */
+.kino-anlass { margin: 0 0 1.5rem; }
+.kino-anlass h3 { margin: 1.5rem 0 .3rem; font-size: 1.5rem; }
+.songtext summary { font-weight: 400; }
+.textliste { list-style: none; padding: 0; margin: .5rem 0 1rem; }
+
+/* Zeitstrahl */
+.linkliste { list-style: none; padding: 0; margin: .5rem 0 1rem; }
+.linkliste li { max-width: none; margin: 0; }
+.linkliste a:not(.knopf) { display: inline-block; padding: .65rem 0; overflow-wrap: anywhere; }   /* nicht der Album-Knopf der Diskographie (<a class="knopf">): er behält das Padding von .knopf */
+.linkliste li[hidden] { display: none; }
+.bandcamp-start { padding: .3rem 0 .6rem; }
+/* Track-Player (120 px, ohne Titelliste), an Stelle des Knopfs „Auf Bandcamp anhören“: in der Zeile der Fassungen (flex) eine eigene Zeile darunter */
+.bandcamp-start.klein { flex: 0 0 100%; padding: .2rem 0 .4rem; }
+.bandcamp-start a.knopf { display: inline-block; box-sizing: border-box; text-decoration: none; line-height: 1.4; }
+.bandcamp-start.klein[hidden] { display: none; }
+.spur.release { flex-wrap: wrap; }
+.bandcamp-laedt { margin: 0 0 .4rem; font-size: .9rem; opacity: .8; }
+.bandcamp-player { display: block; width: 100%; max-width: 40rem; height: 120px; border: 0; }   /* 120px nur ohne data-hoehe, sonst setzt bandcamp.js die Höhe */
+.soundcloud-start { padding: .3rem 0 .6rem; }
+.soundcloud-start a.knopf { display: inline-block; box-sizing: border-box; text-decoration: none; line-height: 1.4; }
+.soundcloud-player { display: block; width: 100%; max-width: 40rem; height: 166px; border: 0; }
+.facebook-start { padding: .3rem 0 .6rem; }
+.facebook-start a.knopf { display: inline-block; box-sizing: border-box; text-decoration: none; line-height: 1.4; }
+.facebook-zeile { margin: 0 0 .6rem; font-size: .8125rem; }
+.facebook-player { display: block; width: 100%; max-width: 40rem; border: 0; }
+.instagram-start { container-type: inline-size; padding: .3rem 0 .6rem; }
+.instagram-start a.knopf { display: inline-block; box-sizing: border-box; text-decoration: none; line-height: 1.4; }
+/* Instagram zeigt eine Kopfzeile von 54 px und darunter das Bild im Format 4:5 (gemessen am 22.12.2026) */
+.instagram-player { display: block; width: 100%; max-width: 25rem; height: calc(min(100cqw, 25rem) * 1.25 + 54px); border: 0; }
+.nebenprojekt { max-width: none; }
+.fotos { list-style: none; margin: .5rem 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.fotos li { max-width: none; flex: 0 0 auto; }
+.fotos img { display: block; height: 7rem; width: auto; background: var(--gaffa); }
+.fotos .foto-urheber { display: block; font-size: .75rem; margin-top: .15rem; }
+/* „Foto: unknown“: ein kleiner Kreis „i“ in derselben Zeile (Jammi, grapes-intern#13: „viel dezenter“) klappt den Hinweis auf, die Tippfläche (::before) ist größer. Der Hinweis zählt nicht zur Breite der Kachel (width: 0, min-width: 100%), sonst rückt beim Aufklappen das Foto daneben weg. Ein Foto ohne Nachbarn darf breiter werden. */
+.fotos li { min-width: 0; max-width: 100%; }
+.fotos .foto-urheber:has(+ .foto-info) { display: inline-block; margin-right: .4rem; }
+.foto-info { display: inline; margin: 0; max-width: none; }
+.foto-info > summary { display: inline-flex; align-items: center; justify-content: center; position: relative; vertical-align: middle; box-sizing: border-box; width: 1.25rem; height: 1.25rem; padding: 0; list-style: none; border: 1px solid; border-radius: 50%; background: transparent; color: var(--papier); opacity: .75; font: 600 .75rem/1 var(--titel); font-style: italic; cursor: pointer; }
+.foto-info > summary::before { content: ""; position: absolute; inset: -.35rem -.8rem -.6rem; }
+.foto-info > summary::-webkit-details-marker { display: none; }
+.foto-info > summary:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
+.foto-info[open] > summary { background: var(--marker); color: var(--gaffa); opacity: 1; }
+.foto-info p { margin: .25rem 0 .5rem; width: 0; min-width: 100%; font-size: .875rem; line-height: 1.4; overflow-wrap: anywhere; }
+.fotos li:only-child .foto-info p { width: auto; min-width: 0; max-width: 20rem; }
+blockquote { margin: .8rem 0; padding: 0 0 0 .9rem; border-left: 6px solid var(--karton); max-width: 72ch; }
+blockquote p { margin: 0 0 .2rem; }
+blockquote footer { font-size: .9375rem; opacity: .85; }
+
+/* Texte der Songs */
+.liedtext p { margin: 0 0 1.1rem; }
+details { margin: .6rem 0; max-width: 72ch; }
+summary { cursor: pointer; padding: .3rem 0; font-weight: 600; }
+.text-roh { white-space: pre-wrap; margin: .5rem 0 1rem; max-width: 72ch; }
+
+/* Mischpult: Kanalzüge nebeneinander, bei Platzmangel waagrecht scrollen */
+.mischpult-laden { margin: 1rem 0; max-width: none; }
+.mischpult-laden .knopf { width: 100%; }
+#mischpult-status { margin: 1rem 0 .5rem; }
+/* Songwahl im Mischpult: zwei Links gleich breit nebeneinander (bei 390 px je etwa 170 px), Tippfläche 44 px und mehr */
+.songwahl { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; }
+.songwahl a { flex: 1 1 8rem; display: flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .45rem .8rem; text-align: center; font: 600 1rem var(--schrift); color: var(--gaffa); background: var(--papier); border: 2px solid var(--gaffa); text-decoration: none; }
+.songwahl a[aria-current="page"] { background: var(--marker); }
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: .5rem 0 1rem; }
+.transport .knopf { flex: 1 1 100%; }
+.pult-pos { flex: 1 1 10rem; min-width: 0; height: 2.75rem; margin: 0; accent-color: var(--marker); cursor: pointer; }
+.pult-zeit { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+/* Telefon: sechs Pads in zwei Reihen zu je drei. Pad antippen = Spur stumm (dunkel) oder wieder an. */
+.pult { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: 1rem 0; }
+.kanal { display: flex; flex-direction: column; gap: .4rem; min-width: 0; padding: .4rem; background: var(--gaffa); color: var(--papier); }
+.pad { font-family: var(--schrift); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .25rem; min-height: 5.5rem; padding: .4rem .25rem; border: 0; background: var(--karton); color: var(--gaffa); cursor: pointer; text-align: center; }
+.pad[aria-pressed="true"] { background: #000; color: var(--papier); outline: 2px solid var(--papier); outline-offset: -2px; }
+.pad[aria-pressed="true"]:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
+.kanal.aus .pad:not([aria-pressed="true"]) { opacity: .55; }
+.kanal-name { font-weight: 700; font-size: clamp(.6875rem, 3.4vw, .875rem); line-height: 1.1; hyphens: none; }   /* „Maultrommel“ muss ab 320 px in ein Drittel der Breite passen */
+.weiter { margin: .4rem 0 1rem; }
+.weiter summary { min-height: 2.75rem; display: flex; align-items: center; }
+/* Kleine Klappen: dasselbe Dreieck wie die Abschnitte, nur kleiner, damit man sieht, dass sie aufgehen */
+.weiter > summary, .songtext > summary { gap: .55rem; list-style: none; }
+.weiter > summary::-webkit-details-marker, .songtext > summary::-webkit-details-marker { display: none; }
+.weiter > summary::before, .songtext > summary::before { content: ""; flex: 0 0 auto; border-style: solid; border-width: .3rem 0 .3rem .5rem; border-color: transparent transparent transparent var(--marker); }
+.weiter[open] > summary::before, .songtext[open] > summary::before { border-width: .5rem .3rem 0 .3rem; border-color: var(--marker) transparent transparent transparent; }
+.pad-zustand { font-size: .8125rem; font-weight: 600; }
+.solo { min-height: 2.75rem; width: 100%; padding: .3rem; background: var(--papier); color: var(--gaffa); border: 0; font: 600 1rem var(--schrift); cursor: pointer; }
+.solo[aria-pressed="true"] { background: var(--marker); }
+.fader { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--marker); cursor: pointer; }
+@media (min-width: 56.25rem) {
+  .transport .knopf { flex: 0 0 auto; min-width: 11rem; }
+  .pult { display: flex; flex-wrap: wrap; gap: .5rem; padding: .6rem; background: var(--gaffa); }
+  .kanal { flex: 1 1 7rem; max-width: 9rem; align-items: center; padding: .6rem .5rem; background: var(--teppich); }
+  .pad { width: 100%; }
+  .fader { writing-mode: vertical-lr; direction: rtl; width: 2.25rem; height: 11rem; }
+}
+
+.fuss { padding-top: 1rem; padding-bottom: 1rem; font-size: .9375rem; }
+.fuss p { margin: .5rem 0; opacity: .85; }
+.fuss a { display: inline-block; padding: .6rem 0; }
+/* Sprachschalter DE / EN (nur im Bau mit en): zwei kurze Links, die aktuelle Sprache steht unterstrichen und ohne Hover-Effekt */
+.sprache a { display: inline-block; min-width: 2.5rem; padding: .6rem .25rem; text-align: center; letter-spacing: .08em; }
+.sprache a[aria-current="true"] { font-weight: 600; text-decoration: underline; text-underline-offset: .25em; }
+.setlist-sprache { margin: .25rem 0 0; }
+.setlist-fuss ul { list-style: none; margin: 0; padding: 0; }
+.setlist-fuss li { max-width: none; }
+.setlist-fuss a { display: block; min-height: 2.75rem; padding: .6rem 0; font-family: var(--titel); font-weight: 700; font-size: 1.125rem; }
+.js:not(.ohne-dialog) .setlist-fuss { display: none; }
+
+/* Der Boden des Proberaums: feste Leiste, 64 px plus Safe-Area. Ganz oben der Fortschrittsbalken über die
+   volle Breite (antippbar, 24 px Trefferfläche), darunter Zurück, Abspielen, Weiter, Titel, Demos, Setlist. */
+.player { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; height: calc(64px + env(safe-area-inset-bottom, 0px)); padding: 0 max(8px, env(safe-area-inset-left, 0px)) env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-right, 0px)); background: var(--gaffa); color: var(--papier); }
+.p-reihe { display: flex; align-items: center; gap: 4px; height: 64px; padding-top: 6px; }
+.p-pos { position: absolute; left: 0; right: 0; top: -8px; width: 100%; height: 24px; margin: 0; padding: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; --fort: 0%; }
+.p-pos:disabled { cursor: default; }
+.p-pos::-webkit-slider-runnable-track { height: 4px; border: 0; background: linear-gradient(to right, var(--marker) var(--fort), rgba(236, 229, 216, .3) var(--fort)); margin-top: 10px; }
+.p-pos::-moz-range-track { height: 4px; border: 0; background: rgba(236, 229, 216, .3); }
+.p-pos::-moz-range-progress { height: 4px; background: var(--marker); }
+.p-pos::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border: 0; border-radius: 0; background: var(--marker); }
+.p-pos::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 0; background: var(--marker); }
+.p-pos:disabled::-webkit-slider-thumb { opacity: 0; }
+.p-pos:disabled::-moz-range-thumb { opacity: 0; }
+.p-knopf { flex: 0 0 auto; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--papier); display: grid; place-items: center; cursor: pointer; }
+.p-knopf:disabled { opacity: .35; cursor: default; }
+.p-haupt { width: 48px; height: 48px; background: var(--petrol); color: var(--papier); }
+.p-haupt:disabled { background: transparent; border: 2px solid var(--linie); color: var(--grau); opacity: 1; }
+.p-haupt::before { content: ""; width: 0; height: 0; border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent currentColor; margin-left: 3px; }
+.p-haupt[aria-pressed="true"]::before { width: 6px; height: 18px; border-width: 0 6px; border-color: currentColor; margin: 0; }
+.p-titel { flex: 1 1 0; min-width: 0; margin: 0 4px; max-width: none; font-size: .875rem; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Am Telefon zwei Zeilen: neben den Knöpfen bleiben bei 390 px rund 100 px, bei 320 px rund 80 px */
+@media (max-width: 43.99rem) { .p-titel { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; } }
+@media (max-width: 22.49rem) { .p-reihe { gap: 0; } .p-seite { width: 32px; } .p-titel { margin: 0 2px; font-size: .8125rem; } .p-setlist + .p-setlist { margin-left: 3px; } }
+body.laeuft .p-titel { color: var(--marker); }
+.p-zeit { display: none; flex: 0 0 auto; font-size: .875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Zwei Knöpfe (Demos, Setlist): schmal gepolstert, damit dem Titel bei 390 px noch rund 100 px bleiben, ab 44rem breiter */
+.p-setlist { flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 .3rem; background: var(--papier); color: var(--gaffa); border: 0; font: 600 .875rem var(--schrift); cursor: pointer; }
+.p-setlist[aria-expanded="true"] { background: var(--marker); }
+@media (min-width: 44rem) { .p-zeit { display: block; margin: 0 .75rem; } .p-titel { font-size: 1rem; } .p-setlist { padding: 0 .8rem; } }
+@media (min-width: 56.25rem) { .p-reihe { max-width: 60rem; margin: 0 auto; } }
+
+/* Setlist-Sheet: ein Zettel von unten, zwei Gaffa-Stücke an der Oberkante */
+.setlist { border: 0; padding: 0; margin: auto 0 0; width: 100%; max-width: none; max-height: none; background: transparent; color: var(--gaffa); overflow: visible; }
+.setlist::backdrop { background: rgba(32, 31, 30, .72); }
+html:has(dialog[open]) { overflow: hidden; }
+.setlist-rahmen { position: relative; margin-top: 1.2rem; display: flex; flex-direction: column; max-height: calc(100dvh - 3rem); background: var(--papier); }
+.setlist-rahmen::before, .setlist-rahmen::after { content: ""; position: absolute; top: -.8rem; width: 5.5rem; height: 1.7rem; z-index: 1; background: var(--gaffa); outline: 1px solid rgba(236, 229, 216, .2); clip-path: polygon(0 8%, 3% 0, 97% 6%, 100% 0, 98% 100%, 2% 92%); }
+.setlist-rahmen::before { left: 10%; transform: rotate(-3deg); }
+.setlist-rahmen::after { right: 10%; transform: rotate(2.5deg); }
+.setlist-inhalt { position: relative; background: var(--papier); padding: 1.6rem var(--rand) 1rem; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.setlist-ueber { font-size: 1.1rem; margin: 0; line-height: 1.3; }
+/* Schließen: schmale Zeile unter dem scrollenden Teil, immer zu sehen (Jammi, grapes-intern#13, REQ10) */
+.setlist-zu { flex: 0 0 auto; width: 100%; min-height: calc(44px + env(safe-area-inset-bottom, 0px)); padding: 0 var(--rand) env(safe-area-inset-bottom, 0px); background: transparent; color: var(--gaffa); border: 0; border-top: 1px solid rgba(32, 31, 30, .25); font: 500 .875rem var(--schrift); cursor: pointer; }
+.setlist-laeuft { margin: .2rem 0 .6rem; }
+.setlist-ende { margin: .5rem 0 0; }
+.setlist-ende a { display: inline-block; padding: .7rem 0; }
+@media (min-width: 40rem) { .setlist { margin: auto; max-width: 34rem; } .setlist-rahmen { max-height: 85dvh; } }
+/* Demos-Sheet: dieselbe Hülle, Gruppen als <details>, Zeilen wie die Spurlisten (abspielbar, Link „Zum Song“ ohne Start) */
+.demos .meta { margin: .2rem 0 .6rem; }
+.demos .abschnitt { margin: .6rem 0; }
+.demos .abschnitt > summary::before { border-color: transparent transparent transparent var(--gaffa); }
+.demos .abschnitt[open] > summary::before { border-color: var(--gaffa) transparent transparent transparent; }
+.demo-gruppe .gruppe { font-family: var(--titel); font-weight: 700; font-size: 1.125rem; line-height: 1.15; }
+.demo-gruppe .spuren { margin: .2rem 0 .4rem; }
+.demos .spur { border-bottom-color: rgba(32, 31, 30, .25); padding-left: 0; padding-right: 0; }
+.demos .spur.spielt { padding-left: .4rem; padding-right: .4rem; }
+.spur .zum-song { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .1rem; font-size: .9375rem; font-weight: 600; }
+
+/* Lightbox (lightbox.js): Vollbild-Dialog über Inhalt und Bodenleiste, Bild ganz sichtbar, Namensnennung und Knopf darunter */
+.lb { position: fixed; inset: 0; width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--gaffa); color: var(--papier); overflow: hidden; }
+.lb[open] { display: flex; flex-direction: column; }
+.lb::backdrop { background: var(--gaffa); }
+.lb-box { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; padding: var(--rand) var(--rand) .5rem; }
+.lb-bild { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+.lb-status { margin: 0; text-align: center; }
+.lb-fuss { flex: 0 0 auto; padding: .5rem var(--rand) calc(.75rem + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: .5rem; align-items: stretch; }
+.lb-urheber { margin: 0; font-size: .875rem; text-align: center; max-width: none; }
+.lb-zu { min-height: 48px; padding: 0 1.2rem; background: var(--papier); color: var(--gaffa); border: 0; font: 600 1rem var(--schrift); cursor: pointer; }
+@media (min-width: 40rem) { .lb-fuss { flex-direction: row-reverse; justify-content: space-between; align-items: center; } .lb-zu { min-width: 10rem; } }
+@media (prefers-reduced-motion: no-preference) { .lb[open] { animation: lb-ein .15s ease-out; } @keyframes lb-ein { from { opacity: 0; } to { opacity: 1; } } }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+
+/* Startseite, Zeilen und Texte */
+.eingang-kopf h1.gaffa { margin-bottom: 1.4rem; }
+.kassette-box { margin: 1.2rem 0 1.4rem; }
+/* Text zur Kassette (kassetten.csv): im Einleger, unter Titel und Titelzahl. Am Telefon unter der Kassette, breit daneben. */
+.kassetten-text { margin: .9rem 0 1rem; padding: .1rem 0 .1rem 1rem; max-width: none; border-left: 4px solid var(--kabelrot); }
+.kassetten-text p { margin: 0; max-width: none; font-size: 1.05rem; line-height: 1.45; }
+.kassetten-text p + p, .kassetten-text p + ol { margin-top: .4rem; }
+.kassetten-text ol { margin: 0; padding-left: 1.7rem; font-size: 1.05rem; line-height: 1.45; }
+.play { background: var(--petrol); color: var(--papier); width: 3.1rem; height: 3.1rem; }
+.spur { font-size: 1.1rem; font-weight: 600; }
+.spur .meta { font-weight: 400; }
+.raum { font-size: clamp(1.6rem, 8.4vw, 2.8rem); text-transform: lowercase; }
+.raeume li { border-bottom: 2px solid var(--gaffa); }
+.liedtext { font-size: 1.15rem; border-left: 6px solid var(--marker); }
+
+/* Kassettenwahl der Startseite: zwei Pfeile und der Stand dazwischen. Ohne JavaScript bleibt sie hidden. */
+.kassette-wahl { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: 0 0 1rem; }
+.kassette-wahl[hidden] { display: none; }
+.k-wahl { flex: none; width: 3.1rem; height: 3.1rem; display: grid; place-items: center; padding: 0; border: 0; background: var(--papier); color: var(--gaffa); cursor: pointer; }
+.k-wahl:hover { background: var(--marker); }
+.eingang-kassette .k-stand { margin: 0; font-family: var(--titel); font-weight: 600; font-size: 1.15rem; line-height: 1.2; text-align: center; }
+
+/* Fotoarchiv (fotoarchiv.js, Stapel in lightbox.js): Regal mit Kartons, Kontaktbogen je Anlass. */
+.stempel { --k: var(--karton); display: inline-flex; align-items: center; justify-content: center; padding: .05rem .6rem; border: 2px solid var(--k); color: var(--k); background: transparent; font-family: var(--titel); font-weight: 500; font-size: .9375rem; line-height: 1.4; letter-spacing: .06em; }
+.kat-live { --k: var(--marker); }
+.kat-promo { --k: var(--tuerkis); }
+.kat-other { --k: var(--karton); }
+.fa-karton .kat-live { --k: var(--kabelrot); }
+.fa-karton .kat-promo { --k: var(--petrol); }
+.fa-karton .kat-other { --k: var(--linie); }
+/* Filter: ein Tipp wählt nur diese Art, weitere Tipps schalten Arten zu und ab, keine Art an heißt wieder alle. Gedrückt = ausgefüllt und mit Haken (nicht nur Farbe). */
+.fa-stempel { display: flex; flex-wrap: wrap; gap: .6rem .8rem; margin: .4rem 0 1rem; }
+.fa-stempel .stempel { min-height: 2.75rem; padding: 0 .9rem; font-size: 1.0625rem; cursor: pointer; }
+.fa-stempel .stempel[aria-pressed="true"] { background: var(--k); color: var(--gaffa); }
+.fa-stempel .stempel[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.fa-kiste { margin: 1rem 0; max-width: none; }
+.fa-kiste a.knopf { display: inline-flex; align-items: center; text-decoration: none; }
+.fa-meldung { margin-left: .8rem; font-weight: 600; }
+.fa-stand { margin: .2rem 0 0; }
+/* Jahresleiste: die vorhandenen .chips, dazu Einrasten; Jahre ohne Fotos oder ohne Treffer im Filter sind ausgegraut und nicht anklickbar */
+.fa-jahre { scroll-snap-type: x proximity; scroll-padding: 0 var(--rand); }
+.fa-jahre li { scroll-snap-align: start; }
+.chip.aus { background: transparent; color: var(--papier); opacity: .4; border: 2px dashed currentColor; cursor: default; text-decoration: line-through; }
+/* Regal: je Jahr ein Abschnitt, darin die Kartons */
+.fa-jahr { content-visibility: auto; contain-intrinsic-size: auto 38rem; scroll-margin-top: 1rem; margin: 0 0 1rem; }
+.kartons { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem 1.2rem; }
+@media (min-width: 36rem) { .kartons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 56rem) { .kartons { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fa-eintrag { max-width: none; min-width: 0; }
+.fa-karton { display: block; padding: .9rem .9rem .8rem; background: var(--karton); color: var(--gaffa); text-decoration: none; }
+.fa-karton:hover { background: var(--hell); }
+.fa-karton:focus-visible { outline: 4px solid var(--marker); outline-offset: 5px; }
+.fa-vorschau { display: flex; gap: 4px; padding: 0 0 .7rem; }
+.fa-vorschau img { flex: 1 1 0; min-width: 0; max-width: calc((100% - 8px) / 3); width: 30%; height: auto; aspect-ratio: 1; object-fit: cover; background: var(--gaffa); }
+.fa-etikett { display: block; }
+.fa-titel { display: block; font-family: var(--titel); font-weight: 800; font-size: 1.3rem; line-height: 1.15; overflow-wrap: anywhere; }
+.fa-karton .fa-datum { display: block; margin: .2rem 0 .5rem; }
+.fa-zeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .6rem; }
+.fa-n { font-size: .9375rem; font-weight: 600; }
+/* „20 Jahre Promofotos“: je Shooting eine Karte mit einem großen Bild, am Telefon untereinander, ab 48rem zwei Spalten */
+.promo-wand { list-style: none; margin: 1.2rem 0 1.5rem; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 1.6rem; align-items: start; }
+@media (min-width: 48rem) { .promo-wand { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.promo-wand li { max-width: none; min-width: 0; }
+.promo-karte { padding: .6rem .6rem .8rem; }
+.promo-karte img { display: block; width: 100%; height: auto; max-width: none; margin: 0 0 .7rem; background: var(--gaffa); }
+.promo-karte.hoch img { width: auto; max-width: 100%; max-height: 34rem; margin-inline: auto; }
+.promo-credit { font-size: .9375rem; overflow-wrap: anywhere; }
+/* Kontaktbogen: Titel, Datum, Stempel, Credit mit Info-Knopf, Raster aus quadratischen Feldern mit Nummer */
+.fa-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: .4rem 0 .8rem; max-width: none; }
+.fa-kopf .fa-datum { font-family: var(--titel); font-weight: 600; font-size: 1.25rem; }
+.fa-konzert { margin: .2rem 0 .6rem; }
+.fa-konzert a { display: inline-block; padding: .65rem 0; font-weight: 600; }
+.fa-credit { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .6rem 0; }
+.fa-gaffa { display: inline-block; max-width: 100%; padding: .3em .8em; background: var(--gaffa); border: 1px solid var(--linie); line-height: 1.35; overflow-wrap: anywhere; }
+.fa-info { margin: 0; max-width: none; }
+/* Der sichtbare Kreis ist klein, Rand und ::before halten Platz und Tippfläche bei 2.75rem */
+.fa-info > summary { display: flex; align-items: center; justify-content: center; position: relative; box-sizing: border-box; width: 1.25rem; height: 1.25rem; margin: .75rem; padding: 0; list-style: none; border: 1px solid; border-radius: 50%; background: transparent; color: var(--papier); opacity: .75; font: 600 .75rem/1 var(--titel); font-style: italic; cursor: pointer; }
+.fa-info > summary::before { content: ""; position: absolute; inset: -.8rem; }
+.fa-info > summary::-webkit-details-marker { display: none; }
+.fa-info[open] > summary { background: var(--marker); color: var(--gaffa); opacity: 1; }
+.fa-info p { margin: .4rem 0 .5rem; max-width: 24rem; font-size: .9375rem; line-height: 1.4; overflow-wrap: anywhere; }
+.fa-credit .fa-info[open] { flex: 1 1 100%; }
+.kontakt { list-style: none; margin: 1rem 0 1.5rem; padding: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: var(--gaffa); }
+@media (min-width: 36rem) { .kontakt { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 56rem) { .kontakt { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.kontakt li { position: relative; max-width: none; min-width: 0; scroll-margin-top: 1rem; }
+.kontakt a { display: block; position: relative; aspect-ratio: 1; overflow: hidden; background: var(--gaffa); }
+.kontakt img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.fa-nr { position: absolute; left: 0; bottom: 0; padding: .05rem .35rem; background: var(--gaffa); color: var(--papier); font-size: .75rem; font-weight: 600; line-height: 1.4; }
+.kontakt li:target a { outline: 4px solid var(--marker); outline-offset: -4px; }
+.fa-weiter { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; margin: 1.5rem 0; }
+@media (min-width: 40rem) { .fa-weiter { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fa-nav { display: flex; flex-direction: column; justify-content: center; min-height: 3.5rem; padding: .5rem .8rem; background: var(--karton); color: var(--gaffa); text-decoration: none; }
+.fa-nav:hover { background: var(--hell); }
+.fa-nav:focus-visible { outline-color: var(--marker); outline-offset: 4px; }
+.fa-nav-r { font-size: .875rem; }
+.fa-nav-t { font-weight: 600; overflow-wrap: anywhere; }
+.fa-weiter .fa-regal { background: var(--petrol); color: var(--papier); }
+/* Stapel im Vollbild (lightbox.js, Klasse .stapel am Dialog): linke und rechte Hälfte des Bildes sind Knöpfe, unten Credit als Streifen,
+   Info-Knopf, Zähler und Schließen. Der Hinweis klappt als Zettel über dem Streifen auf. */
+.lb.stapel .lb-box { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; }
+.lb-nav { position: absolute; top: 0; bottom: 0; z-index: 2; width: 50%; display: flex; align-items: center; padding: 0 .6rem; border: 0; background: transparent; color: var(--papier); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lb-vor { left: 0; justify-content: flex-start; }
+.lb-weiter { right: 0; justify-content: flex-end; }
+.lb-nav svg { display: block; box-sizing: content-box; padding: .6rem .45rem; background: rgba(32, 31, 30, .7); }
+.lb-nav:focus-visible { outline: 3px solid var(--marker); outline-offset: -6px; }
+.lb.stapel .lb-fuss { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem .8rem; }
+.lb.stapel .lb-urheber { justify-self: start; max-width: 100%; padding: .3em .8em; border: 1px solid var(--linie); font-size: 1rem; line-height: 1.35; text-align: left; overflow-wrap: anywhere; }
+.lb-zaehler { margin: 0; font-family: var(--titel); font-weight: 600; font-size: 1.1rem; }
+/* Weitergraben (lightbox.js): zentral unter dem Foto, petrol wie der Kistenknopf (.knopf.haupt), nur kleiner, damit er auf dem Telefon
+   nur eine Zeile braucht und das Bild darüber (flex: 1) nicht verdeckt: er steht außerhalb von .lb-box, die Weiter- und Zurück-Flächen liegen darin. */
+.lb-graben-zeile { flex: 0 0 auto; display: flex; justify-content: center; padding: .25rem var(--rand) 0; }
+.lb-graben-zeile[hidden] { display: none; }
+.lb .knopf.haupt.lb-graben { font-size: 1.15rem; min-height: 2.75rem; padding: .3rem 1.2rem; }
+.lb .knopf.haupt.lb-graben:disabled { opacity: .6; }
+.lb .fa-info { position: relative; }
+.lb .fa-info p { position: absolute; right: 0; bottom: calc(100% + .4rem); z-index: 3; width: min(20rem, calc(100vw - 2rem)); margin: 0; padding: .7rem .8rem; background: var(--papier); color: var(--gaffa); }
+.lb .fa-info a { display: inline-block; padding: .3rem 0; }
+@media (prefers-reduced-motion: no-preference) { .lb.stapel .lb-bild { animation: lb-bild-ein .15s ease-out; } @keyframes lb-bild-ein { from { opacity: 0; } to { opacity: 1; } } }
+
+/* Alte Homepages (homepages.js): die alte Seite steht in einem iframe mit fester virtueller Größe (--hp-b, --hp-h in px). Ohne JavaScript bleibt
+   der Rahmen so groß und waagrecht scrollbar. Mit JavaScript setzt homepages.js den Faktor --hp-f (höchstens 1) und data-skaliert: .hp-bild wird per
+   scale() verkleinert, .hp-huelle reserviert die verkleinerte Größe, damit nichts springt und nichts überlappt. */
+.hp-rahmen { --hp-f: 1; width: fit-content; max-width: 100%; margin: 0 0 .6rem; overflow-x: auto; border: 3px solid var(--gaffa); background: #fff; }
+.hp-bild { width: calc(var(--hp-b) * 1px); height: calc(var(--hp-h) * 1px); }
+.hp-bild iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.hp-rahmen[data-skaliert] { overflow: hidden; }
+.hp-rahmen[data-skaliert] .hp-huelle { width: calc(var(--hp-b) * var(--hp-f) * 1px); height: calc(var(--hp-h) * var(--hp-f) * 1px); overflow: hidden; }
+.hp-rahmen[data-skaliert] .hp-bild { transform: scale(var(--hp-f)); transform-origin: 0 0; }
+.hp-voll { margin: 0 0 1.5rem; }
+.hp-voll a.knopf { display: inline-block; margin: 0 .5rem .5rem 0; text-decoration: none; }
