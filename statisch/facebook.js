@@ -1,5 +1,6 @@
 /* Video von Facebook auf Antippen (Saitensprünge, Feld facebook einer Projektdatei). Die Seite lädt nichts von Facebook, bis jemand den Knopf
    antippt: dann ersetzt dieses Skript ihn durch den iframe des Facebook-Players (Adresse im data-facebook) und hält den Player der Site an.
+   Videos im Kontaktbogen des Fotoarchivs (.kontakt) spielt lightbox.js.
    Der Knopf ist ein Link auf das Video: ohne JavaScript, mit Strg, Umschalt, Alt, Befehl oder der mittleren Taste führt er dorthin. */
 (function () {
   'use strict';
@@ -9,7 +10,7 @@
 
   function klick(e) {
     var k = e.target.closest ? e.target.closest('a[data-facebook]') : null;
-    if (!k || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { return; }
+    if (!k || k.closest('.kontakt') || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { return; }
     var url = k.getAttribute('data-facebook') || '';
     if (url.indexOf(PRAEFIX) !== 0) { return; }
     e.preventDefault();

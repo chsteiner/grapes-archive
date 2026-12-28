@@ -14,6 +14,9 @@
    rechts (am Ende geht es im Kreis weiter). Schließen: Knopf, Escape, Wischen nach unten. Unter dem Bild: Zähler, Credit
    (data-foto am Link) und der Info-Knopf aus dem <template id="fa-hinweis"> der Seite. Beim Schließen geht der Fokus an das
    Thumbnail des zuletzt gezeigten Fotos. Von außen: hbtg.lightboxOeffnen(<a>) öffnet den Stapel an diesem Link (fotoarchiv.js).
+   Videos im Stapel (Jammi, grapes-intern#16, Variante A): ein Link mit data-video zeigt zuerst das Standbild mit Startknopf. Erst der Tipp darauf
+   setzt den Player an seine Stelle, ein <video> für eine Datei aus dem Archiv oder den iframe von Facebook (data-facebook). Während er läuft,
+   stehen die Pfeile unter ihm (.lb.spielt), damit sie seine Bedienung nicht verdecken. Weiter, Zurück und Schließen entfernen ihn.
    „Weitergraben“ (Jammi, 12.12.2026): im Stapel ein Knopf zentral unter dem Foto, der wie „Griff in die Kiste“ ein weiteres zufälliges
    Foto zeigt. Er erscheint nur im Stapel und nur, wo fotoarchiv.js hbtg.weitergraben anbietet (fetch und URL vorhanden). */
 (function () {
@@ -22,6 +25,7 @@
   var tr = (window.hbtg && window.hbtg.t) || function (s) { return s; };   // Übersetzung: deutscher String als Schlüssel, siehe player.js
   var dlg = null;
   var box, bild, status, text, urheber, zu, vor, weiter, zaehler, info, grabenZeile, graben;
+  var start, quelle, spieler = null;   // Startknopf, Zeile unter dem Standbild und laufender Player eines Videos im Stapel
   var GRABEN_TEXT = tr('Weitergraben');
   var grabt = false;     // ein Weitergraben läuft (kiste.json wird geholt oder der Stapel wechselt den Bogen)
   var opener = null;
@@ -56,7 +60,18 @@
     weiter.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>';
     box.appendChild(status);
     box.appendChild(bild);
+    start = d.createElement('button');
+    start.type = 'button';
+    start.className = 'lb-start';
+    start.setAttribute('aria-label', tr('Video abspielen'));
+    start.hidden = true;
+    start.addEventListener('click', function () { if (!wischte) { spiele(); } });
     box.appendChild(vor);
+    box.appendChild(start);
+    quelle = d.createElement('p');
+    quelle.className = 'lb-quelle';
+    quelle.hidden = true;
+    box.appendChild(quelle);
     box.appendChild(weiter);
     var fuss = d.createElement('div');
     fuss.className = 'lb-fuss';
@@ -102,8 +117,10 @@
       }
       opener = null;
     });
-    bild.addEventListener('load', function () { status.hidden = true; bild.hidden = false; });
+    // Läuft schon ein Video, kommt sein Standbild zu spät: es (oder die Fehlermeldung) stünde neben dem Player
+    bild.addEventListener('load', function () { if (spieler) { return; } status.hidden = true; bild.hidden = false; });
     bild.addEventListener('error', function () {
+      if (spieler) { return; }
       status.textContent = '';
       status.hidden = false;
       status.appendChild(d.createTextNode(tr('Das Foto lässt sich nicht laden. ')));
@@ -116,14 +133,16 @@
     // Stapel: Knöpfe, Tasten, Wischen
     vor.addEventListener('click', function () { if (!wischte) { gehe(-1); } });
     weiter.addEventListener('click', function () { if (!wischte) { gehe(1); } });
-    dlg.addEventListener('keydown', function (e) {
+    // am document: beim Öffnen über die Adresse (#fN) liegt der Fokus nicht im Dialog
+    d.addEventListener('keydown', function (e) {
       if (!liste || e.altKey || e.ctrlKey || e.metaKey) { return; }
+      if (e.target === spieler) { return; }   // Pfeiltasten im Video spulen
       if (e.key === 'ArrowRight') { e.preventDefault(); gehe(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); gehe(-1); }
     });
     var sx = 0, sy = 0, tippt = false;
     box.addEventListener('pointerdown', function (e) {
-      if (!liste || (e.pointerType === 'mouse' && e.button !== 0)) { return; }
+      if (!liste || (e.pointerType === 'mouse' && e.button !== 0) || e.target === spieler) { return; }   // Wischen auf dem Video gehört dem Video
       tippt = true; wischte = false; sx = e.clientX; sy = e.clientY;
     });
     box.addEventListener('pointerup', function (e) {
@@ -137,9 +156,71 @@
     box.addEventListener('pointercancel', function () { tippt = false; });
   }
 
+  // Größe eines Videos im Stapel: so groß wie der Platz, höchstens doppelt so groß wie die Quelle
+  function masse(a) {
+    var m = /^(\d+)x(\d+)$/.exec(a.getAttribute('data-masse') || '') || [0, 640, 360];
+    var s = window.getComputedStyle(box);
+    var b = box.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    var h = box.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom);
+    var f = Math.min(b / m[1], h / m[2], 2);
+    return [Math.max(1, Math.floor(m[1] * f)), Math.max(1, Math.floor(m[2] * f))];
+  }
+  function setzeMasse(el, a) {
+    var m = masse(a);
+    el.style.width = m[0] + 'px';
+    el.style.height = m[1] + 'px';
+    return m;
+  }
+  function videoAus() {
+    if (spieler) {
+      if (spieler.pause) { spieler.pause(); }
+      if (spieler.parentNode) { spieler.parentNode.removeChild(spieler); }
+      spieler = null;
+    }
+    dlg.classList.remove('spielt', 'video');
+    start.hidden = quelle.hidden = true;
+    bild.style.width = bild.style.height = '';
+  }
+  function spiele() {
+    var a = liste ? liste[idx] : null;
+    if (!a || spieler || !a.hasAttribute('data-video')) { return; }
+    var hb = window.hbtg;
+    if (hb && hb.playerPause) { hb.playerPause(); }
+    dlg.classList.add('spielt');
+    start.hidden = quelle.hidden = true;
+    bild.hidden = true;
+    status.hidden = true;
+    var fb = a.getAttribute('data-facebook');
+    if (fb) {
+      spieler = d.createElement('iframe');
+      spieler.allow = 'autoplay; encrypted-media; picture-in-picture';
+      spieler.allowFullscreen = true;
+    } else {
+      spieler = d.createElement('video');
+      spieler.controls = true;
+      spieler.setAttribute('controlsList', 'nodownload');
+      spieler.setAttribute('playsinline', '');
+    }
+    spieler.className = 'lb-video';
+    spieler.title = bild.alt;
+    var m = setzeMasse(spieler, a);
+    spieler.src = fb ? fb.replace(/width=\d+&height=\d+/, 'width=' + m[0] + '&height=' + m[1]) : a.getAttribute('href');
+    box.insertBefore(spieler, vor);
+    if (spieler.play) {
+      var los = spieler.play();
+      if (los && los.catch) { los.catch(function () {}); }
+    }
+    spieler.focus();
+  }
+  window.addEventListener('resize', function () {
+    var a = liste ? liste[idx] : null;
+    if (a && a.hasAttribute('data-video')) { setzeMasse(spieler || bild, a); }
+  });
+
   function stapelAus() {
     liste = null;
     if (!dlg) { return; }
+    videoAus();
     dlg.classList.remove('stapel');
     vor.hidden = true;
     weiter.hidden = true;
@@ -211,12 +292,17 @@
     bild.src = gross;
   }
 
+  // Adresse des Bilds im Stapel: bei einem Video das Standbild der Kachel
+  function bildVon(a) { return a.hasAttribute('data-video') ? a.querySelector('img').getAttribute('src') : a.getAttribute('href'); }
+
   // Stapel: zeigt das Foto i der Liste (im Kreis)
   function zeige(i) {
     idx = (i + liste.length) % liste.length;
     var a = liste[idx];
     var thumb = a.querySelector('img');
-    var gross = a.getAttribute('href');
+    var video = a.hasAttribute('data-video');
+    videoAus();
+    var gross = bildVon(a);
     opener = a;
     urheber.textContent = a.getAttribute('data-foto') || '';
     urheber.hidden = !urheber.textContent;
@@ -228,10 +314,17 @@
     status.hidden = false;
     status.textContent = tr('Lädt …');
     bild.src = gross;
+    if (video) {
+      dlg.classList.add('video');
+      var dauer = a.querySelector('.fa-dauer').textContent;
+      quelle.textContent = a.hasAttribute('data-facebook') ? tr('Video von Facebook, %s', dauer) : tr('Video, %s', dauer);
+      start.hidden = quelle.hidden = false;
+      setzeMasse(bild, a);
+    }
     // die Nachbarn vorladen
     [1, -1].forEach(function (s) {
       var n = liste[(idx + s + liste.length) % liste.length];
-      if (n && n !== a) { (new Image()).src = n.getAttribute('href'); }
+      if (n && n !== a) { (new Image()).src = bildVon(n); }
     });
   }
   function gehe(s) { if (liste) { zeige(idx + s); } }
@@ -253,8 +346,8 @@
       info = tpl.content.firstElementChild ? tpl.content.firstElementChild.cloneNode(true) : null;
       if (info) { urheber.parentNode.insertBefore(info, zaehler); }
     }
-    zeige(idx);
     dlg.showModal();
+    zeige(idx);
     history.pushState({ lb: 1 }, '');
     eintrag = true;
     try { zu.focus({ preventScroll: true }); } catch (e) { zu.focus(); }

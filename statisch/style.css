@@ -553,6 +553,10 @@ html:has(dialog[open]) { overflow: hidden; }
 .kontakt a { display: block; position: relative; aspect-ratio: 1; overflow: hidden; background: var(--gaffa); }
 .kontakt img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .fa-nr { position: absolute; left: 0; bottom: 0; padding: .05rem .35rem; background: var(--gaffa); color: var(--papier); font-size: .75rem; font-weight: 600; line-height: 1.4; }
+/* Video im Kontaktbogen und im Stapel: roter Kreis mit Dreieck wie in Jammis Variante A, Länge rechts unten */
+.fa-play { position: absolute; left: 50%; top: 50%; width: 44%; max-width: 3rem; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: var(--kabelrot); }
+.fa-play::after, .lb-start::after { content: ""; position: absolute; inset: 0; background: var(--papier); clip-path: polygon(40% 30%, 40% 70%, 72% 50%); }
+.fa-dauer { position: absolute; right: 0; bottom: 0; padding: .05rem .35rem; background: var(--gaffa); color: var(--papier); font-size: .75rem; font-weight: 600; line-height: 1.4; }
 .kontakt li:target a { outline: 4px solid var(--marker); outline-offset: -4px; }
 .fa-weiter { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; margin: 1.5rem 0; }
 @media (min-width: 40rem) { .fa-weiter { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -569,6 +573,19 @@ html:has(dialog[open]) { overflow: hidden; }
 .lb-vor { left: 0; justify-content: flex-start; }
 .lb-weiter { right: 0; justify-content: flex-end; }
 .lb-nav svg { display: block; box-sizing: content-box; padding: .6rem .45rem; background: rgba(32, 31, 30, .7); }
+.lb-start { position: absolute; left: 50%; top: 50%; z-index: 3; width: 4.5rem; height: 4.5rem; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 50%; background: var(--kabelrot); cursor: pointer; }
+.lb-start[hidden] { display: none; }
+.lb-start:focus-visible { outline: 3px solid var(--marker); outline-offset: 3px; }
+.lb-quelle { position: absolute; left: 0; right: 0; bottom: .3rem; z-index: 1; margin: 0; max-width: none; text-align: center; font-size: .9375rem; }
+.lb-video { display: block; flex: none; border: 0; background: #000; }
+/* Der Player läuft: die Pfeile stehen in einem Streifen darunter */
+.lb.stapel.video .lb-box { padding-bottom: 2.2rem; }
+.lb.stapel.spielt .lb-box { padding-bottom: 4.5rem; touch-action: auto; }
+.lb.spielt .lb-nav { top: auto; height: 4rem; }
+@media (orientation: landscape) {   /* quer ist die Höhe knapp: Pfeile neben dem Player */
+  .lb.stapel.spielt .lb-box { padding: .5rem 4rem; }
+  .lb.spielt .lb-nav { top: 0; height: auto; width: 4rem; }
+}
 .lb-nav:focus-visible { outline: 3px solid var(--marker); outline-offset: -6px; }
 .lb.stapel .lb-fuss { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem .8rem; }
 .lb.stapel .lb-urheber { justify-self: start; max-width: 100%; padding: .3em .8em; border: 1px solid var(--linie); font-size: 1rem; line-height: 1.35; text-align: left; overflow-wrap: anywhere; }
