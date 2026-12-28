@@ -1,7 +1,8 @@
 /* Raumwechsel ohne Neuladen, damit der Ton nicht abreißt: interne Links werden per fetch geladen, <main> und
    <title> ersetzt (History API). Das <audio> und der Player stehen außerhalb von <main>. Fällt das Netz aus, wird der Abruf
    wiederholt (WARTEN). Hilft das nicht, bleibt die Seite stehen, solange Ton läuft, sonst wird der Link ganz normal geöffnet, ebenso
-   bei jedem anderen Fehler (etwa kein <main> in der Antwort). Ohne JavaScript bleiben es normale Links.
+   bei jedem anderen Fehler (etwa kein <main> in der Antwort) und wenn die Site inzwischen in einer neuen Fassung online ist (neueFassung).
+   Ohne JavaScript bleiben es normale Links.
    Bei der Zurück-Taste ist die Adresse sofort neu, der Inhalt erst nach dem Abruf: bis dahin hält ein <base> die relativen Pfade am gezeigten Raum.
    Dazu: die Sheets Setlist und Demos (<dialog>) und das Öffnen von <details>, in denen ein Anker liegt. */
 (function () {
@@ -122,13 +123,23 @@
   // Volles Neuladen beendet den Ton („Nichts läuft.“, Jammi, grapes-intern#13). Ein kurzer Aussetzer im Mobilnetz soll das nicht auslösen:
   // Netzfehler und HTTP 5xx werden nach diesen Pausen (ms) noch einmal versucht. HTTP 4xx nicht, daran ändert Warten nichts.
   var WARTEN = [400, 1200, 2500];
+  // no-cache: vor jedem Wechsel beim Server nachfragen (meist 304). Aus dem Cache des Browsers kämen nach einem Update bis zu 10 Minuten lang
+  // noch alte Seiten, und jeder Wechsel zwischen alt und neu lüde ganz (neueFassung). Antwortet der Server nach allen Versuchen nicht, gilt doch
+  // der Cache: ein schon besuchter Raum geht auch im Funkloch auf.
+  var ausCache = 0;   // Nummer des Wechsels, dessen Seite aus dem Cache kam
   function hole(url, n, versuch) {
-    return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+    return fetch(url, { credentials: 'same-origin', cache: 'no-cache' }).then(function (r) {
       if (!r.ok) { var f = new Error('HTTP ' + r.status); f.endgueltig = r.status < 500; throw f; }
       return r.text();
     }).catch(function (f) {
       if (n !== zaehler || f.endgueltig) { throw f; }
-      if (versuch >= WARTEN.length) { f.netz = true; throw f; }
+      if (versuch >= WARTEN.length) {
+        return fetch(url, { credentials: 'same-origin', cache: 'force-cache' }).then(function (r) {
+          if (!r.ok) { throw f; }
+          ausCache = n;
+          return r.text();
+        }).catch(function () { f.netz = true; throw f; });
+      }
       return new Promise(function (ok) { window.setTimeout(ok, WARTEN[versuch]); }).then(function () {
         if (n !== zaehler) { throw f; }
         return hole(url, n, versuch + 1);
@@ -155,6 +166,24 @@
   }
   function basisWeg() { if (basis) { basis.parentNode.removeChild(basis); basis = null; } }
 
+  // Ein Tab, der über ein Update hinweg offen bleibt, behält Skripte und CSS der alten Fassung, das neue <main> passt dann nicht zu ihnen (Jammi,
+  // grapes-intern#16: Videos liefen winzig in der Kachel). Jede Datei unter statisch/ trägt ihre Fassung als ?v=. Weicht eine ab, kommt
+  // eine dazu oder fällt eine weg, wird die Seite ganz geladen. Das beendet den Ton.
+  function fassungen(doc) {
+    var aus = {};
+    Array.prototype.forEach.call(doc.querySelectorAll('script[src], link[rel="stylesheet"][href]'), function (e) {
+      var m = /statisch\/([^\/]+)\?v=([0-9a-f]+)$/.exec(e.getAttribute('src') || e.getAttribute('href'));
+      if (m) { aus[m[1]] = m[2]; }
+    });
+    return aus;
+  }
+  var meine = null;   // erst beim ersten Wechsel gelesen: läuft raum.js, stehen die Skripte nach ihm noch nicht im Dokument
+  function neueFassung(doc) {
+    var f = fassungen(doc);
+    if (!meine) { meine = fassungen(d); }
+    return Object.keys(f).some(function (n) { return meine[n] !== f[n]; }) || Object.keys(meine).some(function (n) { return !(n in f); });
+  }
+
   function lade(u, pushen, y) {
     var n = ++zaehler;
     hole(u.href, n, 0).then(function (text) {
@@ -162,6 +191,11 @@
       var doc = new DOMParser().parseFromString(text, 'text/html');
       var neu = doc.getElementById('inhalt');
       if (!neu || !doc.body) { throw new Error('kein main'); }
+      if (neueFassung(doc)) {
+        if (ausCache === n) { var f = new Error('ohne Netz'); f.netz = true; throw f; }   // ganz laden ginge ohne Netz schief und beendet den Ton
+        if (pushen && !basis) { history.replaceState({ y: window.pageYOffset }, ''); }   // für die Zurück-Taste, wie unten
+        throw new Error('neue Fassung');
+      }
       hinweisWeg();
       hbtg.exitSeite();
       if (pushen) {
@@ -228,4 +262,5 @@
   hbtg.initSeite();
   var erstes = ankerOeffnen();
   if (erstes) { erstes.scrollIntoView(); }
+  else if (history.state && history.state.y > 0) { window.scrollTo(0, history.state.y); }   // zurück auf eine Seite, die der Browser ganz lädt
 })();
