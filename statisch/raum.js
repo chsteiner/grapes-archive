@@ -184,7 +184,61 @@
     return Object.keys(f).some(function (n) { return meine[n] !== f[n]; }) || Object.keys(meine).some(function (n) { return !(n in f); });
   }
 
-  function lade(u, pushen, y) {
+  // ---- Zurück an dieselbe Stelle (Jammi, grapes-intern#17): beim Verlassen merkt sich der Wechsel, was zu sehen war. Zurück und Vorwärts, der Link „eine Ebene
+  // höher“ und „Zurück ins Regal“ stellen es wieder her: aufgeklappte Abschnitte, Suche und Stempel (merken und zurueck der Seitenskripte) und die Stelle.
+  // Die Stelle ist ein Element und sein Abstand vom oberen Rand, nicht pageYOffset: die Jahre im Regal haben eine geschätzte Höhe, bis sie einmal im
+  // Bild waren (content-visibility), dieselbe Zahl zeigte danach eine andere Zeile.
+  // Zurück und Vorwärts nehmen den Ort ihres Eintrags im Verlauf (derselbe Raum kann mehrmals darin stehen, jedes Mal an anderer Stelle), der Link nach
+  // oben nimmt den letzten Besuch des Raums. Der Eintrag trägt seine Nummer in history.state.ort.
+  var orte = {};          // Nummer des Eintrags -> gemerkter Ort
+  var ortVonPfad = {};    // Pfad -> Ort beim letzten Besuch
+  var lauf = Date.now().toString(36), nummern = 0;   // eindeutig auch nach einem vollen Laden im selben Tab
+  function neueNummer() { nummern += 1; return lauf + '-' + nummern; }
+  function nummerHier() { return (history.state && history.state.ort) || ''; }
+  var hier = nummerHier() || neueNummer();   // Eintrag, zu dem der gezeigte Raum gehört
+  function marken() { return Array.prototype.slice.call(main.querySelectorAll('a[href], li')); }
+  function sichtbar(el) { return !!el && el.getClientRects().length > 0; }
+  function imBild(el) { var r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; }
+  function ortMerken(link) {
+    var m = marken();
+    var i = link ? m.indexOf(link) : -1;
+    if (i < 0 || !sichtbar(link) || !imBild(link)) { i = m.map(function (el) { return sichtbar(el) && el.getBoundingClientRect().top >= 0; }).indexOf(true); }
+    orte[hier] = ortVonPfad[stand] = {
+      y: window.pageYOffset, marke: i, oben: i < 0 ? 0 : m[i].getBoundingClientRect().top,
+      offen: Array.prototype.map.call(main.querySelectorAll('details'), function (x) { return x.open; }),
+      seiten: hbtg.seiten.map(function (o) { return o.merken ? o.merken() : null; })
+    };
+  }
+  // Scrollt, bis das Element so weit vom oberen Rand steht: erst beim Hinscrollen bekommen die Jahre dazwischen ihre echte Höhe, darum über ein paar Bilder
+  function hinscrollen(el, oben, n) {
+    function schritt(i) {
+      if (n !== zaehler || !el.isConnected) { return; }
+      var weg = el.getBoundingClientRect().top - oben;
+      if (Math.abs(weg) >= 1) { window.scrollBy(0, weg); }
+      if (i > 0) { window.requestAnimationFrame(function () { schritt(i - 1); }); }
+    }
+    schritt(6);
+  }
+  function ortHerstellen(ort, n) {
+    hbtg.seiten.forEach(function (o, i) { if (o.zurueck && ort.seiten[i] !== null) { o.zurueck(ort.seiten[i]); } });
+    var det = main.querySelectorAll('details');
+    if (det.length === ort.offen.length) { Array.prototype.forEach.call(det, function (x, i) { x.open = ort.offen[i]; }); }
+    window.scrollTo(0, ort.y);
+    var el = marken()[ort.marke];
+    if (ort.y > 0 && sichtbar(el)) { hinscrollen(el, ort.oben, n); }
+  }
+  // Eine Ebene höher: war die Kachel der verlassenen Seite nicht zu sehen (über die Kiste oder den Nachbarkarton gekommen), kommt sie in die Mitte
+  function kachelZeigen(pfad, n) {
+    var a = marken().filter(function (x) { return x.tagName === 'A' && x.pathname === pfad && !x.closest('nav'); })[0];
+    if (!a) { return false; }
+    for (var el = a.parentElement; el && el !== main; el = el.parentElement) { if (el.tagName === 'DETAILS') { el.open = true; } }
+    if (!sichtbar(a)) { return false; }
+    if (!imBild(a)) { hinscrollen(a, Math.max(0, (window.innerHeight - a.getBoundingClientRect().height) / 2), n); }
+    return true;
+  }
+
+  // y: Stelle aus dem Verlauf (Zurück, Vorwärts). link: der getippte Link. hoch: er führt eine Ebene höher.
+  function lade(u, pushen, y, link, hoch) {
     var n = ++zaehler;
     hole(u.href, n, 0).then(function (text) {
       if (n !== zaehler) { return; }
@@ -197,11 +251,19 @@
         throw new Error('neue Fassung');
       }
       hinweisWeg();
+      var von = stand;
+      ortMerken(link);
       hbtg.exitSeite();
+      // Einträge der Lightbox haben keine Nummer: für sie gilt der letzte Besuch
+      var pfad = u.pathname + u.search;
+      var nummer = pushen ? neueNummer() : nummerHier();
+      var ort = hoch ? ortVonPfad[pfad] : typeof y === 'number' ? (nummer ? orte[nummer] : ortVonPfad[pfad]) : null;
+      if (ort && hoch) { u.hash = ''; }   // „Zurück ins Regal“ nennt das Jahr, die gemerkte Stelle ist genauer
       if (pushen) {
-        if (!basis) { history.replaceState({ y: window.pageYOffset }, ''); }   // mit <base> gehört der Eintrag dem Raum der Adresse, pageYOffset aber dem gezeigten
-        history.pushState({ y: 0 }, '', u.href);
+        if (!basis) { history.replaceState({ y: window.pageYOffset, ort: hier }, ''); }   // mit <base> gehört der Eintrag dem Raum der Adresse, pageYOffset aber dem gezeigten
+        history.pushState({ y: 0, ort: nummer }, '', u.href);
       }
+      hier = nummer || neueNummer();
       basisWeg();
       main.innerHTML = neu.innerHTML;
       stand = u.pathname + u.search;
@@ -217,9 +279,13 @@
       shellAnpassen(doc.body.getAttribute('data-root') || '', doc.body.getAttribute('data-pfad') || '', doc.body.getAttribute('data-raum') || '', doc.body.getAttribute('data-mroot') || doc.body.getAttribute('data-root') || '');
       sheetsSchliessen();
       hbtg.initSeite();
-      var ziel = ankerOeffnen();
-      if (ziel) { ziel.scrollIntoView(); }
-      else { window.scrollTo(0, typeof y === 'number' ? y : 0); }
+      if (ort) { ortHerstellen(ort, n); }
+      else {
+        var ziel = ankerOeffnen();
+        if (ziel) { ziel.scrollIntoView(); }
+        else { window.scrollTo(0, typeof y === 'number' ? y : 0); }
+      }
+      if (hoch) { kachelZeigen(von, n); }
       var h1 = main.querySelector('h1');
       if (h1) { h1.setAttribute('tabindex', '-1'); try { h1.focus({ preventScroll: true }); } catch (e) { h1.focus(); } }
       melde(tr('Seite geöffnet: %s', h1 ? h1.textContent : doc.title));
@@ -242,12 +308,12 @@
       e.preventDefault();
       if (u.pathname + u.search !== stand) { lade(u, false); return; }   // die Adresse ist schon neu (Zurück-Taste), der Inhalt noch nicht
       zaehler += 1;   // ein noch laufender Wechsel in einen anderen Raum gilt nicht mehr
-      if (location.hash) { history.replaceState({ y: 0 }, '', u.href); }
+      if (location.hash) { history.replaceState({ y: 0, ort: hier }, '', u.href); }
       window.scrollTo(0, 0);
       return;
     }
     e.preventDefault();
-    lade(u, true);
+    lade(u, true, undefined, a, !!a.closest('.eltern, .fa-regal'));
   });
   window.addEventListener('popstate', function (e) {
     if (location.pathname + location.search === stand) {   // nur der Anker hat sich geändert, oder die Lightbox ging zu

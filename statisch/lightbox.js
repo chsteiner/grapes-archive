@@ -1,6 +1,6 @@
 /* Lightbox für jede Fotoliste .fotos (nur der Link um das Bild, .fotos li > a, nicht ein Link im Hinweis .foto-info):
    ein Klick öffnet die große Fassung in einem <dialog> über der Seite,
-   mit der Namensnennung (.foto-urheber) darunter. Es wird nie navigiert, der Player läuft weiter. Ohne JavaScript bleibt
+   mit der Namensnennung (.foto-urheber) darunter, bei einem Flyer der Konzertliste (.flyerlink) mit Ort und Datum (data-zeile). Es wird nie navigiert, der Player läuft weiter. Ohne JavaScript bleibt
    es ein Link auf die Datei. Event-Delegation am document, darum funktioniert es auch nach einem Raumwechsel (raum.js
    ersetzt nur <main>). History: beim Öffnen ein eigener Eintrag mit gleicher URL (state.lb), den raum.js im popstate
    als "gleiche Seite" überspringt; die Zurück-Taste schließt die Lightbox. Wechselt raum.js den Raum, während die
@@ -113,7 +113,9 @@
       if (eintrag) { eintrag = false; history.back(); }
       stapelAus();
       if (opener && opener.isConnected) {
-        try { opener.focus(); } catch (e) {}
+        // Ist das Bild noch zu sehen, auch nur am Rand, bleibt die Seite stehen. Nach dem Blättern im Stapel springt sie zum zuletzt gezeigten.
+        var r = opener.getBoundingClientRect();
+        try { opener.focus({ preventScroll: r.bottom > 0 && r.top < window.innerHeight }); } catch (e) {}
       }
       opener = null;
     });
@@ -278,11 +280,11 @@
     var thumb = a.querySelector('img');
     var u = li ? li.querySelector('.foto-urheber') : null;
     opener = a;
-    urheber.textContent = u ? u.textContent : '';
-    urheber.hidden = !u;
+    urheber.textContent = u ? u.textContent : a.getAttribute('data-zeile') || '';   // Flyer der Konzertliste: Ort und Datum
+    urheber.hidden = !urheber.textContent;
     var gross = a.getAttribute('href');
     bild.hidden = true;
-    bild.alt = thumb ? thumb.getAttribute('alt') || '' : '';
+    bild.alt = (thumb ? thumb.getAttribute('alt') : a.getAttribute('aria-label')) || '';
     bild.setAttribute('data-gross', gross);
     status.hidden = false;
     status.textContent = tr('Lädt …');
@@ -355,7 +357,7 @@
 
   d.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
-    var a = e.target.closest ? e.target.closest('.fotos li > a, .kontakt li > a') : null;   // nur der Link um das Bild, nicht der Mail-Link im Hinweis .foto-info
+    var a = e.target.closest ? e.target.closest('.fotos li > a, .kontakt li > a, .flyerlink') : null;   // nur der Link um das Bild, nicht der Mail-Link im Hinweis .foto-info
     if (!a || !a.getAttribute('href')) { return; }
     if (typeof HTMLDialogElement === 'undefined' || !window.history || !history.pushState) { return; }
     e.preventDefault();

@@ -7,6 +7,7 @@
   'use strict';
   var hbtg = window.hbtg;
   var abbau = null;
+  var ort = null;   // die Suche, für den Rücksprung (raum.js)
 
   function falte(s) {
     return s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/’/g, "'");
@@ -55,13 +56,14 @@
     }
     var haupt = document.getElementById('inhalt');
     haupt.addEventListener('click', klick);
-    if (mq.addEventListener) { mq.addEventListener('change', filtere); }
+    // Beim Drehen des Telefons bleiben die Jahre, wie sie sind: ein aufgeklapptes ging sonst zu, und die Stelle war weg (Jammi, grapes-intern#17).
+    ort = { lies: function () { return feld.value; }, setze: function (s) { feld.value = s; filtere(); } };
     abbau = function () {
       haupt.removeEventListener('click', klick);
-      if (mq.removeEventListener) { mq.removeEventListener('change', filtere); }
-      abbau = null;
+      abbau = ort = null;
     };
   }
 
-  hbtg.reg({ init: init, exit: function () { if (abbau) { abbau(); } } });
+  hbtg.reg({ init: init, exit: function () { if (abbau) { abbau(); } },
+    merken: function () { return ort ? ort.lies() : null; }, zurueck: function (s) { if (ort) { ort.setze(s); } } });
 })();

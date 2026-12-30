@@ -250,6 +250,17 @@ a.balken:hover .s { background: var(--marker); }
 .auftritt:target { background: var(--marker); color: var(--gaffa); padding-left: .5rem; padding-right: .5rem; }
 .auftritt .datum { font-weight: 600; }
 .auftritt .anlass { font-weight: 600; }
+/* Flyer (Jammi, grapes-intern#17): am Telefon eine eigene Zeile unter dem Abend, breit rechtsbündig in derselben Zeile */
+.auftritt-flyer { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+.flyerlink { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .8rem; background: var(--gaffa); color: var(--papier); border: 1px solid var(--linie); font-weight: 600; text-decoration: none; }
+.flyerlink svg { color: var(--marker); flex: 0 0 auto; }
+.flyerlink:hover { border-color: var(--papier); text-decoration: underline; }
+@media (min-width: 30rem) { .auftritt-flyer { grid-column: 2; } }
+@media (min-width: 43.75rem) {
+  .auftritt { grid-template-columns: 8.5rem minmax(0, 1fr) auto; align-items: start; }
+  .auftritt-flyer { grid-column: 3; grid-row: 1; margin: -.15rem 0; justify-content: flex-end; }
+  .flyerlink { min-height: 2rem; padding: 0 .7rem; }
+}
 .videolink { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: .6rem; margin-top: .4rem; padding: .3rem .7rem .3rem .5rem; background: var(--gaffa); color: var(--papier); border: 1px solid var(--linie); font-weight: 600; text-decoration: none; }
 .videolink::before { content: ""; flex: 0 0 auto; border-style: solid; border-width: .4rem 0 .4rem .7rem; border-color: transparent transparent transparent var(--marker); }
 .videolink:hover { border-color: var(--papier); text-decoration: underline; }

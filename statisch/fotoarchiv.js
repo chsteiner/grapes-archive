@@ -8,6 +8,7 @@
   var hbtg = window.hbtg;
   var tr = (window.hbtg && window.hbtg.t) || function (s) { return s; };   // Übersetzung: deutscher String als Schlüssel, siehe player.js
   var abbau = null;
+  var ort = null;   // die gewählten Stempel, für den Rücksprung (raum.js)
   var cache = {};   // URL der kiste.json -> Promise mit den Daten
 
   function init() {
@@ -48,6 +49,10 @@
     if (gruppe) {
       gruppe.hidden = false;
       anwenden();
+      ort = { lies: aktiv, setze: function (an) {
+        tasten.forEach(function (t) { t.setAttribute('aria-pressed', an.indexOf(t.getAttribute('data-kat')) >= 0 ? 'true' : 'false'); });
+        anwenden();
+      } };
     }
     function stempel(t) {
       var an = aktiv();
@@ -158,11 +163,12 @@
       haupt.removeEventListener('click', klick);
       window.removeEventListener('hashchange', ausAdresse);
       delete hbtg.weitergraben;
-      abbau = null;
+      abbau = ort = null;
     };
   }
 
   if (hbtg && hbtg.reg) {
-    hbtg.reg({ init: init, exit: function () { if (abbau) { abbau(); } } });
+    hbtg.reg({ init: init, exit: function () { if (abbau) { abbau(); } },
+      merken: function () { return ort ? ort.lies() : null; }, zurueck: function (an) { if (ort) { ort.setze(an); } } });
   }
 })();

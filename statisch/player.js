@@ -1,4 +1,4 @@
-/* Player: ein <audio> in der Bodenleiste, außerhalb von <main>, damit der Ton beim Raumwechsel weiterläuft.
+/* Player: <audio> in der Bodenleiste (zwei Elemente im Wechsel, siehe reserve), außerhalb von <main>, damit der Ton beim Raumwechsel weiterläuft.
    Jede abspielbare Zeile hat einen Play-Knopf (.play[data-src]). Die Aufnahmen der Liste ([data-liste]), in der
    gestartet wurde, sind die Warteschlange. Media Session für den Sperrbildschirm. Kein Framework.
    Dieses Skript legt auch window.hbtg an: Seitenskripte (Konzertsuche, Mischpult) melden sich mit
@@ -107,6 +107,19 @@
   var zeit = document.getElementById('p-zeit');
   var laeuftHinweis = document.getElementById('setlist-laeuft');
   if (!audio) { return; }
+  // Zwei Audio-Elemente im Wechsel (Jammi, grapes-intern#18: bei gesperrtem Display lief der Balken des zweiten Stücks, aber ohne Ton). Vermutung,
+  // am Gerät nicht geprüft: Android nimmt einer Seite im Hintergrund in der Pause zwischen zwei Stücken den Ton weg. Darum lädt das zweite Element (reserve) das nächste Stück vor und startet
+  // kurz vor dem Ende des laufenden: es gibt keinen Moment ohne Ton. Klappt das nicht, geht es wie davor nach dem Ende im selben Element weiter.
+  var reserve = document.createElement('audio');
+  reserve.preload = 'none';
+  audio.parentNode.insertBefore(reserve, audio.nextSibling);
+  var beide = [audio, reserve];
+  var VORLADEN = 25;     // Sekunden vor dem Ende lädt das nächste Stück
+  var VORLAUF = .4;      // Sekunden vor dem Ende startet es (timeupdate kommt etwa alle 0,25 s)
+  var geladen = '';      // Adresse des Stücks in reserve
+  var wechsel = 0;       // Nummer des laufenden Wechsels, 0 = keiner
+  var wechselNr = 0;
+  var frei = false;      // reserve ist durch einen Tipp freigegeben (Safari verlangt das je Element)
   var queue = [];      // [{src (absolut), titel}]
   var idx = -1;
   var aktuellSrc = ''; // absolute URL der laufenden Aufnahme
@@ -156,8 +169,9 @@
     if (lz) { if (zpos.parentNode !== lz) { lz.appendChild(zpos); } }
     else if (zpos.parentNode) { zpos.parentNode.removeChild(zpos); }
   }
+  function laeuft() { return !!wechsel || (!audio.paused && !audio.ended); }   // auch, während das nächste Stück gerade startet
   function markiere() {
-    var spielt = !audio.paused && !audio.ended;
+    var spielt = laeuft();
     document.body.classList.toggle('laeuft', spielt);
     Array.prototype.forEach.call(document.querySelectorAll('.play[data-src]'), function (k) {
       var an = aktuellSrc !== '' && absolut(k.getAttribute('data-src')) === aktuellSrc;
@@ -189,8 +203,59 @@
       navigator.mediaSession.metadata = new MediaMetadata({ title: eintrag.titel, artist: 'hidden by the grapes', album: tr('20 Jahre, Online-Ausstellung') });
     } catch (e) {}
   }
+  function wechselAus() {   // ein eben begonnener Wechsel gilt nicht mehr, und kein Rest des vorigen Stücks klingt nach
+    wechsel = 0;
+    reserve.pause();
+  }
+  function anhalten() { wechselAus(); audio.pause(); markiere(); }   // markiere: ein schon beendetes Stück meldet kein pause
+  function springeZu(s) {   // bricht einen eben begonnenen Wechsel ab, das Stück spielt dann von dort weiter, auch wenn es schon zu Ende war
+    var lief = laeuft();
+    wechselAus();
+    audio.currentTime = s;
+    if (lief && audio.paused) { var p = audio.play(); if (p && p.catch) { p.catch(markiere); } }
+    markiere();
+  }
+  function vorbereiten() {   // bei jedem timeupdate des laufenden Stücks
+    var rest = audio.duration - audio.currentTime;
+    var e = queue[idx + 1];
+    if (!e || !isFinite(rest) || audio.paused || ziehen || wechsel || !reserve.paused) { return; }
+    if (rest < VORLADEN && geladen !== e.src) {
+      geladen = e.src;
+      reserve.preload = 'auto';
+      reserve.src = e.src;
+      reserve.load();
+    }
+    if (rest < VORLAUF && geladen === e.src && reserve.readyState >= 3) { wechseln(e); }
+  }
+  function wechseln(e) {
+    var n = wechsel = ++wechselNr;
+    if (reserve.currentTime > 0) { reserve.currentTime = 0; }
+    var zuEnde = function () {   // nicht gestartet: weiter wie nach einem gewöhnlichen Ende
+      if (wechsel !== n) { return; }
+      wechselAus();
+      geladen = '';
+      if (audio.ended) { markiere(); naechste(); }
+    };
+    var p = reserve.play();
+    if (!p || !p.then) { zuEnde(); return; }
+    p.then(function () {
+      if (wechsel !== n) { return; }
+      wechsel = 0;
+      var alt = audio;
+      audio = reserve;
+      reserve = alt;       // klingt noch bis zu seinem Ende aus
+      geladen = '';
+      idx += 1;
+      aktuellSrc = e.src;
+      setzeTitel(e.titel);
+      meta(e);
+      markiere();
+    }, zuEnde);
+    window.setTimeout(zuEnde, 2000);
+  }
   function spieleIndex(i) {
     if (i < 0 || i >= queue.length) { return; }
+    wechselAus();
     idx = i;
     var e = queue[i];
     aktuellSrc = e.src;
@@ -210,12 +275,13 @@
   }
   function umschalten() {
     if (!aktuellSrc) { return; }
-    if (audio.paused) {
-      if (hbtg.mischpultPause) { hbtg.mischpultPause(); }
-      var p = audio.play(); if (p && p.catch) { p.catch(function () {}); }
-    } else { audio.pause(); }
+    if (laeuft()) { anhalten(); return; }
+    if (audio.ended && idx + 1 < queue.length) { naechste(); return; }   // angehalten, als das nächste Stück gerade startete
+    if (hbtg.mischpultPause) { hbtg.mischpultPause(); }
+    var p = audio.play(); if (p && p.catch) { p.catch(function () {}); }
   }
   function startePerKnopf(k) {
+    if (!frei) { frei = true; reserve.load(); }
     var src = absolut(k.getAttribute('data-src'));
     if (src === aktuellSrc && audio.getAttribute('src')) { umschalten(); return; }
     var liste = k.closest('[data-liste]');
@@ -263,7 +329,7 @@
   }
   function naechste() { if (idx + 1 < queue.length) { spieleIndex(idx + 1); } }
   function vorige() {
-    if (audio.currentTime > 3 || idx <= 0) { audio.currentTime = 0; return; }
+    if (audio.currentTime > 3 || idx <= 0) { springeZu(0); return; }
     spieleIndex(idx - 1);
   }
 
@@ -290,7 +356,7 @@
     }
     var v = t.closest('button[data-yt]');
     if (v) {
-      audio.pause();
+      anhalten();
       var f = document.createElement('iframe');
       f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.getAttribute('data-yt')) + '?autoplay=1';
       f.title = v.getAttribute('data-titel') || tr('Video');
@@ -306,7 +372,7 @@
   weiter.addEventListener('click', naechste);
   function springen() {
     var d = audio.duration;
-    if (isFinite(d) && d > 0) { audio.currentTime = pos.value / 1000 * d; }
+    if (isFinite(d) && d > 0) { springeZu(pos.value / 1000 * d); }
     ziehen = false;
     leiste();
   }
@@ -315,24 +381,30 @@
   zpos.addEventListener('input', function () { ziehen = true; pos.value = zpos.value; leiste(); });
   zpos.addEventListener('change', function () { pos.value = zpos.value; springen(); });
   [pos, zpos].forEach(function (r) { r.addEventListener('verworfen', function () { ziehen = false; leiste(); }); });
-  audio.addEventListener('play', function () {   // umgekehrt: läuft der Player, stehen die Riff-Videos
+  // Beide Elemente melden sich, es zählt nur das laufende
+  function hoere(art, tu) { beide.forEach(function (x) { x.addEventListener(art, function () { if (x === audio) { tu(); } }); }); }
+  hoere('play', function () {   // umgekehrt: läuft der Player, stehen die Riff-Videos
     Array.prototype.forEach.call(document.querySelectorAll('video'), function (v) { v.pause(); });
     markiere();
   });
-  audio.addEventListener('pause', markiere);
-  audio.addEventListener('timeupdate', function () { leiste(); balkenSetzen(); });
+  hoere('pause', function () {
+    if (wechsel && audio.ended) { return; }   // das Ende, das nächste Stück startet schon
+    if (!audio.ended) { wechselAus(); }        // angehalten, auch vom System (Anruf, Kopfhörer): der Ausklang des vorigen hört mit auf
+    markiere();
+  });
+  hoere('timeupdate', function () { leiste(); balkenSetzen(); vorbereiten(); });
   // Dialog auf oder zu, andere Kassette: nach jedem Klick nachsehen, welche Zeile jetzt zu sehen ist
   document.addEventListener('click', function () { setTimeout(balkenSetzen, 0); });
-  audio.addEventListener('loadedmetadata', leiste);
-  audio.addEventListener('durationchange', leiste);
-  audio.addEventListener('ended', function () { markiere(); naechste(); });
-  audio.addEventListener('error', function () { if (audio.getAttribute('src')) { setzeTitel(tr('Datei nicht ladbar.')); markiere(); } });
+  hoere('loadedmetadata', leiste);
+  hoere('durationchange', leiste);
+  hoere('ended', function () { if (wechsel) { return; } markiere(); naechste(); });   // läuft ein Wechsel, übernimmt er oder zuEnde
+  hoere('error', function () { if (audio.getAttribute('src')) { setzeTitel(tr('Datei nicht ladbar.')); markiere(); } });
 
   if ('mediaSession' in navigator) {
     var ms = navigator.mediaSession;
-    [['play', function () { umschalten(); }], ['pause', function () { audio.pause(); }],
+    [['play', function () { if (!laeuft()) { umschalten(); } }], ['pause', anhalten],
      ['previoustrack', vorige], ['nexttrack', naechste],
-     ['seekto', function (d) { if (d && isFinite(d.seekTime)) { audio.currentTime = d.seekTime; } }]].forEach(function (a) {
+     ['seekto', function (d) { if (d && isFinite(d.seekTime)) { springeZu(d.seekTime); } }]].forEach(function (a) {
       try { ms.setActionHandler(a[0], a[1]); } catch (e) {}
     });
   }
@@ -340,7 +412,7 @@
   // Ein Riff-Video (Werkstatt) hält den Ton an, der läuft; play feuert nicht nach oben, darum Capture.
   document.addEventListener('play', function (e) {
     if (e.target && e.target.tagName === 'VIDEO') {
-      audio.pause();
+      anhalten();
       if (hbtg.mischpultPause) { hbtg.mischpultPause(); }
     }
   }, true);
@@ -352,7 +424,7 @@
     var a = e.target && e.target.closest ? e.target.closest('a[data-sprache]') : null;
     if (!a || !aktuellSrc || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
     try {
-      window.sessionStorage.setItem(MERKER, JSON.stringify({ queue: queue, idx: idx, zeit: audio.currentTime, spielt: !audio.paused && !audio.ended, wann: Date.now() }));
+      window.sessionStorage.setItem(MERKER, JSON.stringify({ queue: queue, idx: idx, zeit: audio.currentTime, spielt: laeuft(), wann: Date.now() }));
     } catch (x) {}
   });
   function weiterNachSprachwechsel() {
@@ -375,7 +447,7 @@
   }
 
   // Das Mischpult hält den Player an (und umgekehrt, siehe hbtg.mischpultPause).
-  hbtg.playerPause = function () { audio.pause(); };
+  hbtg.playerPause = anhalten;
   hbtg.reg({ init: function () { markiere(); kassettenInit(); } });
   setzeTitel(KEIN);
   weiterNachSprachwechsel();
