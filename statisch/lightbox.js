@@ -11,7 +11,8 @@
 
    Stapel (Fotoarchiv): ein Link im Kontaktbogen (.kontakt li > a) öffnet dieselbe Lightbox als Stapel über alle Fotos des
    Bogens. Weiter: Tipp auf die rechte Hälfte, Pfeil rechts, Wischen nach links. Zurück: linke Hälfte, Pfeil links, Wischen nach
-   rechts (am Ende geht es im Kreis weiter). Schließen: Knopf, Escape, Wischen nach unten. Unter dem Bild: Zähler, Credit
+   rechts (am Ende geht es im Kreis weiter). Schließen: Knopf, Escape, Wischen nach unten. Über dem Bild: der Name der Galerie
+   (data-titel am Kontaktbogen, Jammi, grapes-intern#24). Unter dem Bild: Zähler, Credit
    (data-foto am Link) und der Info-Knopf aus dem <template id="fa-hinweis"> der Seite. Beim Schließen geht der Fokus an das
    Thumbnail des zuletzt gezeigten Fotos. Von außen: hbtg.lightboxOeffnen(<a>) öffnet den Stapel an diesem Link (fotoarchiv.js).
    Videos im Stapel (Jammi, grapes-intern#16, Variante A): ein Link mit data-video zeigt zuerst das Standbild mit Startknopf. Erst der Tipp darauf
@@ -24,7 +25,7 @@
   var d = document;
   var tr = (window.hbtg && window.hbtg.t) || function (s) { return s; };   // Übersetzung: deutscher String als Schlüssel, siehe player.js
   var dlg = null;
-  var box, bild, status, text, urheber, zu, vor, weiter, zaehler, info, grabenZeile, graben;
+  var kopf, box, bild, status, text, urheber, zu, vor, weiter, zaehler, info, grabenZeile, graben;
   var start, quelle, spieler = null;   // Startknopf, Zeile unter dem Standbild und laufender Player eines Videos im Stapel
   var GRABEN_TEXT = tr('Weitergraben');
   var grabt = false;     // ein Weitergraben läuft (kiste.json wird geholt oder der Stapel wechselt den Bogen)
@@ -38,6 +39,9 @@
     dlg = d.createElement('dialog');
     dlg.className = 'lb';
     dlg.setAttribute('aria-label', tr('Foto'));
+    kopf = d.createElement('p');
+    kopf.className = 'lb-titel';
+    kopf.hidden = true;
     box = d.createElement('div');
     box.className = 'lb-box';
     status = d.createElement('p');
@@ -99,6 +103,7 @@
     graben.textContent = GRABEN_TEXT;
     graben.addEventListener('click', weitergraben);
     grabenZeile.appendChild(graben);
+    dlg.appendChild(kopf);
     dlg.appendChild(box);
     dlg.appendChild(grabenZeile);
     dlg.appendChild(fuss);
@@ -106,7 +111,7 @@
 
     dlg.addEventListener('click', function (e) {
       if (wischte) { return; }   // das Ende eines Wischs landet als Klick auf dem gemeinsamen Elternelement
-      if (e.target === dlg || e.target === box) { dlg.close(); }   // Tipp auf den Hintergrund
+      if (e.target === dlg || e.target === box || e.target === kopf) { dlg.close(); }   // Tipp auf den Hintergrund
     });
     dlg.addEventListener('close', function () {
       bild.removeAttribute('src');
@@ -227,6 +232,7 @@
     vor.hidden = true;
     weiter.hidden = true;
     zaehler.hidden = true;
+    kopf.hidden = true;
     grabenZeile.hidden = true;
     grabt = false;
     graben.disabled = false;
@@ -340,6 +346,8 @@
     vor.hidden = false;
     weiter.hidden = false;
     zaehler.hidden = false;
+    kopf.textContent = bogen.getAttribute('data-titel') || '';
+    kopf.hidden = !kopf.textContent;
     grabenZeile.hidden = !(window.hbtg && typeof window.hbtg.weitergraben === 'function');
     // Info-Knopf: Kopie des <template> der Seite, zwischen Credit und Zähler
     var tpl = d.getElementById('fa-hinweis');

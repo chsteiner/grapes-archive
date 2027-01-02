@@ -18,7 +18,10 @@
     var f = document.createElement('iframe');
     f.src = url;
     f.className = 'facebook-player';
-    f.style.aspectRatio = k.getAttribute('data-verhaeltnis') || '16 / 9';
+    var v = k.getAttribute('data-verhaeltnis') || '16 / 9';
+    f.style.aspectRatio = v;
+    var m = /^(\d+) \/ (\d+)$/.exec(v);
+    if (m && +m[1] < +m[2]) { f.classList.add('hochkant'); }   // sonst wäre ein Reel im Hochformat am Desktop höher als das Fenster
     f.title = k.getAttribute('data-titel') || 'Facebook';
     f.allow = 'autoplay; encrypted-media; picture-in-picture';
     f.allowFullscreen = true;
